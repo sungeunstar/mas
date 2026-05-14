@@ -226,7 +226,9 @@
       <button class="ed-btn" id="ed-col-toggle">BLOCK</button>
       <button class="ed-btn" id="ed-snap">SNAP ON</button>
       <button class="ed-btn" id="ed-save">SAVE</button>
+      <button class="ed-btn" id="ed-save-file">SAVE FILE</button>
       <button class="ed-btn" id="ed-load">LOAD</button>
+      <button class="ed-btn" id="ed-load-file">LOAD FILE</button>
       <button class="ed-btn" id="ed-import">IMPORT</button>
       <button class="ed-btn red" id="ed-clear">CLEAR ALL</button>
       <button class="ed-btn" id="ed-export">EXPORT JSON</button>
@@ -1501,11 +1503,36 @@
       edUpdateStatus('saved');
     });
 
+    document.getElementById('ed-save-file').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/maps/default', {
+          method:'POST',
+          headers:{ 'Content-Type':'application/json' },
+          body:JSON.stringify(edSerializeMap()),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        edState.dirty = false;
+        edUpdateStatus('saved file');
+      } catch {
+        edStatus.textContent = 'file save failed';
+      }
+    });
+
     document.getElementById('ed-load').addEventListener('click', () => {
       const raw = localStorage.getItem('mas-editor-map');
       if (!raw) { edStatus.textContent = 'no saved map'; return; }
       try { edLoadMapData(JSON.parse(raw)); }
       catch { edStatus.textContent = 'saved map is invalid'; }
+    });
+
+    document.getElementById('ed-load-file').addEventListener('click', async () => {
+      try {
+        const res = await fetch('/api/maps/default', { cache:'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        edLoadMapData(await res.json());
+      } catch {
+        edStatus.textContent = 'file load failed';
+      }
     });
 
     document.getElementById('ed-import').addEventListener('click', () => {

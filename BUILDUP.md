@@ -59,6 +59,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - `COL -` / `COL +`: shrink or grow the selected/latest collision marker
 - `BLOCK` / `PASS`: toggle whether the selected/latest collision marker blocks player movement
 - `Ctrl+S`: save the current map to browser local storage
+- `SAVE FILE` / `LOAD FILE`: write or read `maps/default.json` through the local dev server
 - `Ctrl+D`: duplicate selected object
 - `Delete` / `Backspace`: undo last placed object
 
@@ -75,6 +76,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - The asset picker loads `assets/asset-manifest.generated.json`, supports category tabs, search, curated/all filtering, and stores `assetId` in exported map data.
 - Walkable map bounds can be edited with `BOUNDS A` / `BOUNDS B` and are saved/exported with the map JSON.
 - Circular collision markers can be authored in the editor and are saved/exported with the map JSON.
+- Maps can now be saved to and loaded from `maps/default.json` while the dev server is running.
 
 ## Next Build-Up Targets
 
