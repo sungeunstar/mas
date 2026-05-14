@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>MAS — World Prototype</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { overflow:hidden; font-family:monospace; }
+    canvas { display:block; }
+    #ui {
+      position:fixed; top:20px; left:20px;
+      color:#fff8e8; font-size:11px; line-height:2.2; pointer-events:none;
+    }
+    #ui h1 { font-size:18px; letter-spacing:6px; margin-bottom:8px; color:#ffd87a; text-shadow:0 2px 6px rgba(0,0,0,.4); }
+    #ui p { opacity:.55; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+    #labels { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+    .zlabel {
+      position:absolute; transform:translate(-50%,-50%);
+      color:#fff8d0; font-size:10px; letter-spacing:5px; font-weight:bold;
+      text-shadow:0 0 8px rgba(0,0,0,.9), 0 2px 4px rgba(0,0,0,.8);
+    }
+    #zone-popup {
+      position:fixed; display:none; pointer-events:none;
+      min-width:200px; max-width:240px;
+      background:rgba(8,6,4,.92);
+      border:1px solid rgba(255,200,80,.35);
+      border-radius:3px; padding:14px 16px;
+      box-shadow:0 6px 28px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,200,80,.15);
+      color:#e8dcc0; font-size:10px; line-height:1.9;
+    }
+    #zone-popup .pp-name { font-size:13px; letter-spacing:5px; color:#ffd87a; margin-bottom:4px; }
+    #zone-popup .pp-sub  { font-size:9px; letter-spacing:3px; color:#9a8870; margin-bottom:10px; border-bottom:1px solid rgba(255,200,80,.15); padding-bottom:8px; }
+    #zone-popup .pp-status { display:inline-block; font-size:9px; letter-spacing:2px; padding:2px 7px; border-radius:2px; margin-bottom:9px; }
+    .st-active  { background:rgba(80,200,80,.18);  color:#88ee88; border:1px solid rgba(80,200,80,.3); }
+    .st-ready   { background:rgba(80,160,255,.18); color:#88bbff; border:1px solid rgba(80,160,255,.3); }
+    .st-standby { background:rgba(255,120,30,.18); color:#ffaa66; border:1px solid rgba(255,120,30,.3); }
+    #zone-popup .pp-desc { color:#c0b090; font-size:10px; line-height:1.9; white-space:pre-line; }
+    #zone-popup .pp-hint { margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,200,80,.1); color:#6a5e48; font-size:9px; letter-spacing:1px; }
+    #loading {
+      position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+      color:#ffd87a; font-size:13px; letter-spacing:4px;
+      background:rgba(0,0,0,.6); padding:20px 40px; border-radius:4px;
+    }
+
+    /* ── MAP EDITOR ── */
+    #ed-toggle {
+      position:fixed; bottom:20px; right:20px; z-index:200;
+      background:rgba(255,200,80,.15); border:1px solid rgba(255,200,80,.35);
+      color:#ffd87a; padding:8px 14px; font-family:monospace; font-size:10px;
+      letter-spacing:2px; cursor:pointer; border-radius:2px;
+    }
+    #ed-toggle:hover { background:rgba(255,200,80,.28); }
+    #editor-panel {
+      position:fixed; top:0; right:0; width:240px; height:100vh;
+      background:rgba(8,6,4,.94); border-left:1px solid rgba(255,200,80,.18);
+      display:none; flex-direction:column; z-index:150; font-family:monospace;
+      color:#e8dcc0;
+    }
+    #editor-panel.open { display:flex; }
+    #ed-header { padding:14px 16px 10px; border-bottom:1px solid rgba(255,200,80,.12); }
+    #ed-header h2 { color:#ffd87a; font-size:10px; letter-spacing:5px; margin-bottom:4px; }
+    #ed-hint { font-size:8px; color:#6a5e48; letter-spacing:1px; line-height:1.8; }
+    #ed-coords { font-size:8px; color:#9a8870; margin-top:5px; min-height:12px; letter-spacing:1px; }
+    #ed-tabs { display:flex; border-bottom:1px solid rgba(255,200,80,.1); flex-shrink:0; }
+    #ed-tabs button {
+      flex:1; padding:7px 2px; background:none; border:none; border-bottom:2px solid transparent;
+      color:#6a5e48; font-family:monospace; font-size:8px; letter-spacing:1px; cursor:pointer;
+    }
+    #ed-tabs button.active { color:#ffd87a; border-bottom-color:#ffd87a; }
+    #ed-list { flex:1; overflow-y:auto; padding:6px; }
+    #ed-list::-webkit-scrollbar { width:4px; }
+    #ed-list::-webkit-scrollbar-track { background:transparent; }
+    #ed-list::-webkit-scrollbar-thumb { background:rgba(255,200,80,.2); border-radius:2px; }
+    .ed-item {
+      padding:7px 10px; font-size:9px; letter-spacing:1px; cursor:pointer;
+      border-radius:2px; margin-bottom:1px; color:#c0b090;
+    }
+    .ed-item:hover { background:rgba(255,200,80,.1); color:#e8dcc0; }
+    .ed-item.active { background:rgba(255,200,80,.18); color:#ffd87a; }
+    #ed-controls {
+      padding:10px 14px; border-top:1px solid rgba(255,200,80,.1); flex-shrink:0;
+    }
+    .ed-label { font-size:8px; letter-spacing:1px; color:#6a5e48; display:flex; justify-content:space-between; margin-bottom:3px; }
+    .ed-label span { color:#c0b090; }
+    input[type=range].ed-range {
+      width:100%; margin-bottom:8px; accent-color:#ffd87a;
+      background:rgba(255,200,80,.1); border-radius:2px;
+    }
+    #ed-actions { padding:8px 14px 14px; display:flex; gap:6px; flex-wrap:wrap; flex-shrink:0; }
+    .ed-btn {
+      background:rgba(255,200,80,.1); border:1px solid rgba(255,200,80,.22);
+      color:#ffd87a; padding:5px 8px; font-family:monospace; font-size:8px;
+      letter-spacing:1px; cursor:pointer; border-radius:2px;
+    }
+    .ed-btn:hover { background:rgba(255,200,80,.22); }
+    .ed-btn.red { background:rgba(255,80,60,.1); border-color:rgba(255,80,60,.25); color:#ff8877; }
+    .ed-btn.red:hover { background:rgba(255,80,60,.22); }
+    #ed-status {
+      padding:6px 14px; font-size:8px; letter-spacing:1px; border-top:1px solid rgba(255,200,80,.08);
+      color:#6a5e48; flex-shrink:0;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">LOADING . . .</div>
+  <div id="ui" style="display:none">
+    <h1>M A S</h1>
+    <p>W A S D — move</p>
+    <p>drag — rotate</p>
+    <p>scroll — zoom</p>
+  </div>
+  <div id="labels"></div>
+  <div id="zone-popup">
+    <div class="pp-name" id="pp-name"></div>
+    <div class="pp-sub"  id="pp-sub"></div>
+    <div class="pp-status" id="pp-status"></div>
+    <div class="pp-desc"   id="pp-desc"></div>
+    <div class="pp-hint">hover to inspect</div>
+  </div>
+
+  <!-- MAP EDITOR PANEL -->
+  <button id="ed-toggle">EDITOR [E]</button>
+  <div id="editor-panel">
+    <div id="ed-header">
+      <h2>MAP EDITOR</h2>
+      <div id="ed-hint">R — rotate 45° &nbsp; [ ] — scale<br>click terrain to place · Del = undo</div>
+      <div id="ed-coords"></div>
+    </div>
+    <div id="ed-tabs">
+      <button class="active" data-cat="Building">BLDG</button>
+      <button data-cat="Nature">NAT</button>
+      <button data-cat="Props">PROP</button>
+      <button data-cat="Factory">FAB</button>
+    </div>
+    <div id="ed-list"></div>
+    <div id="ed-controls">
+      <div class="ed-label">SCALE <span id="ed-scale-val">2.0</span></div>
+      <input type="range" class="ed-range" id="ed-scale" min="0.5" max="7" step="0.1" value="2.0">
+      <div class="ed-label">ROTATE Y <span id="ed-rot-val">0°</span></div>
+      <input type="range" class="ed-range" id="ed-rot" min="0" max="315" step="45" value="0">
+    </div>
+    <div id="ed-actions">
+      <button class="ed-btn" id="ed-undo">UNDO</button>
+      <button class="ed-btn red" id="ed-clear">CLEAR ALL</button>
+      <button class="ed-btn" id="ed-export">EXPORT JSON</button>
+    </div>
+    <div id="ed-status">placed: <span id="ed-count">0</span></div>
+  </div>
+
+  <script type="importmap">
+  { "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+  }}
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader }   from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ── 씬 ───────────────────────────────────────────────
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x6ab0d8);
+    scene.fog = new THREE.Fog(0x9acce8, 250, 420);
+
+    const renderer = new THREE.WebGLRenderer({ antialias:true, logarithmicDepthBuffer:true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.2;
+    document.body.appendChild(renderer.domElement);
+
+    // ── 카메라 ───────────────────────────────────────────
+    const aspect = window.innerWidth / window.innerHeight;
+    const V = 32;
+    const camera = new THREE.OrthographicCamera(-V*aspect, V*aspect, V, -V, .1, 600);
+    camera.position.set(90, 90, 90);
+    camera.lookAt(0, 0, 0);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true; controls.dampingFactor = .07;
+    controls.maxPolarAngle = Math.PI / 2.1;
+    controls.target.set(0, 0, 0);
+
+    // ── 조명 ─────────────────────────────────────────────
+    scene.add(new THREE.HemisphereLight(0xc0d8ff, 0x80a060, 5));
+
+    const sun = new THREE.DirectionalLight(0xfff5d0, 4.5);
+    sun.position.set(60, 120, 40); sun.castShadow = true;
+    sun.shadow.mapSize.width = sun.shadow.mapSize.height = 4096;
+    sun.shadow.camera.left = -120; sun.shadow.camera.right = 120;
+    sun.shadow.camera.top  =  80;  sun.shadow.camera.bottom = -80;
+    sun.shadow.camera.near =  1;   sun.shadow.camera.far  = 400;
+    sun.shadow.bias = -.0003;
+    scene.add(sun);
+    const fill = new THREE.DirectionalLight(0xd0e8ff, 1.5);
+    fill.position.set(-20,10,-10); scene.add(fill);
+
+    const mineL  = new THREE.PointLight(0xff8822, 22, 35); mineL.position.set(-35,6,0);  scene.add(mineL);
+    const villL  = new THREE.PointLight(0xffe8a0,  8, 30); villL.position.set(  0,6,0);  scene.add(villL);
+    const forgeL = new THREE.PointLight(0xff4411, 30, 35); forgeL.position.set( 40,6,0); scene.add(forgeL);
+
+    // ── 지형 ──────────────────────────────────────────────
+    const tGeo = new THREE.PlaneGeometry(320, 200, 150, 100);
+    const tPos = tGeo.attributes.position;
+    for (let i = 0; i < tPos.count; i++) {
+      const gx = tPos.getX(i), gy = tPos.getY(i), agy = Math.abs(gy);
+      let h = 0;
+      if (gx < -32) {
+        const d = -gx - 32;
+        h = d*1.0 + Math.sin(gx*.16+1)*Math.cos(gy*.22)*3.5
+                  + Math.sin(gx*.38)*2.2 + agy*d*.015;
+      } else if (agy > 18) {
+        h = (agy-18)*.09 + Math.sin(gx*.22+1)*Math.cos(gy*.3)*.8;
+      } else if (gx > 58) {
+        h = (gx-58)*.05;
+      }
+      tPos.setZ(i, Math.max(0, h));
+    }
+    tGeo.computeVertexNormals();
+
+    // 버텍스 컬러
+    {
+      const colors = new Float32Array(tPos.count * 3);
+      const col = new THREE.Color();
+      for (let i = 0; i < tPos.count; i++) {
+        const gx = tPos.getX(i), gy = tPos.getY(i), agy = Math.abs(gy);
+        if (gx < -32) {
+          col.setHex(0x6b6055);
+        } else if (agy < 3.0 && gx >= -35 && gx <= 58) {
+          col.setHex(0xb89860);
+        } else if (gx >= -32 && gx <= 20 && agy <= 20) {
+          col.setHex(0x4a7035);
+        } else if (gx > 20 && gx <= 62 && agy <= 18) {
+          col.setHex(0x3d5828);
+        } else {
+          col.setHex(0x5a8840);
+        }
+        colors[i*3]   = col.r;
+        colors[i*3+1] = col.g;
+        colors[i*3+2] = col.b;
+      }
+      tGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    }
+
+    const terrainMat = new THREE.MeshStandardMaterial({ vertexColors:true, roughness:1 });
+    const terrain = new THREE.Mesh(tGeo, terrainMat);
+    terrain.rotation.x = -Math.PI/2; terrain.receiveShadow = true; scene.add(terrain);
+
+    // ── 구역 히트플레인 ───────────────────────────────────
+    const ZONE_DATA = [
+      { name:'MINE',    sub:'RESEARCH · STRATEGY', status:'ACTIVE',  cls:'st-active',
+        desc:'Agents dig deep for insight.\nBranding, research & analysis\nhappen in the dark.',
+        cx:-34, cz:0, w:16, d:16 },
+      { name:'VILLAGE', sub:'THE HUB · ORDERS',    status:'READY',   cls:'st-ready',
+        desc:'Briefs arrive here.\nThe road connects all zones.\nThe client watches from here.',
+        cx:  0, cz:0, w:48, d:40 },
+      { name:'FORGE',   sub:'BUILD · CODE · SHIP', status:'STANDBY', cls:'st-standby',
+        desc:'Raw ore hammered into form.\nCode, structure, function.\nFire never goes out.',
+        cx: 40, cz:0, w:36, d:30 },
+    ];
+    const hitPlanes = ZONE_DATA.map(z => {
+      const m = new THREE.Mesh(
+        new THREE.PlaneGeometry(z.w,z.d),
+        new THREE.MeshBasicMaterial({ visible:false, side:THREE.DoubleSide })
+      );
+      m.rotation.x=-Math.PI/2; m.position.set(z.cx,.07,z.cz);
+      m.userData=z; scene.add(m); return m;
+    });
+
+    // ── GLB 로더 ─────────────────────────────────────────
+    const loader = new GLTFLoader();
+    const RF = './assets/kenney_retro-fantasy-kit/Models/GLB format/';
+    const SV = './assets/kenney_survival-kit/Models/GLB format/';
+    const MC = './assets/kenney_mini-characters/Models/GLB format/';
+    const FA = './assets/kenney_factory-kit_3.0/Models/GLB format/';
+    let loaded=0, total=0;
+    const showScene = () => {
+      document.getElementById('loading').style.display='none';
+      document.getElementById('ui').style.display='block';
+    };
+    const done = () => { if(++loaded >= total) showScene(); };
+    setTimeout(showScene, 14000);
+
+    function load(file, cb) {
+      total++;
+      loader.load(file, gltf => {
+        gltf.scene.traverse(c => { if(c.isMesh){ c.castShadow=true; c.receiveShadow=true; } });
+        cb(gltf.scene); done();
+      }, undefined, () => done());
+    }
+    function place(m, x,y,z, s=1, ry=0) {
+      m.position.set(x,y,z); m.scale.setScalar(s); m.rotation.y=ry;
+      scene.add(m); return m;
+    }
+    function placeR(m, x,y,z, s=1, rx=0,ry=0,rz=0) {
+      m.position.set(x,y,z); m.scale.setScalar(s); m.rotation.set(rx,ry,rz);
+      scene.add(m); return m;
+    }
+
+    const P = Math.PI;
+
+    // ════════════════════════════════════════════════════
+    //  P L A Y E R  only — rest built via MAP EDITOR
+    // ════════════════════════════════════════════════════
+
+    // ── 플레이어 캐릭터 (WASD 조작) ──────────────────────
+    let player = null;
+    load(MC+'character-male-d.glb', m => {
+      m.scale.setScalar(2.5);
+      m.position.set(-15, 0, 0);
+      scene.add(m);
+      player = m;
+    });
+
+    // ── 구름 ─────────────────────────────────────────────
+    const cMat = new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:.9});
+    [[-30,55,-30],[5,58,-35],[35,52,20],[-15,56,25],[15,54,-28],[40,57,-10]].forEach(([cx,cy,cz]) => {
+      [0,2,-2,3,1].forEach((ox,i) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1.8+Math.random()*1.2,7,7), cMat.clone());
+        m.position.set(cx+ox*1.5, cy+Math.random()*.5, cz+i*.4);
+        m.scale.set(1,.55,.8); scene.add(m);
+      });
+    });
+
+    // 파티클 — 에디터로 맵 구성 후 추가 예정
+    const mineF = [], forgeF = [];
+
+    // ── 라벨 ─────────────────────────────────────────────
+    const zones = [
+      { pos:new THREE.Vector3(-34, 28, 0), text:'M I N E' },
+      { pos:new THREE.Vector3(  0, 14, 0), text:'V I L L A G E' },
+      { pos:new THREE.Vector3( 40, 14, 0), text:'F O R G E' },
+    ];
+    const lblEls = zones.map(({text}) => {
+      const el=document.createElement('div');
+      el.className='zlabel'; el.textContent=text;
+      document.getElementById('labels').appendChild(el);
+      return el;
+    });
+
+    // ── 키보드 입력 ───────────────────────────────────────
+    const keys = {};
+    window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true;  });
+    window.addEventListener('keyup',   e => { keys[e.key.toLowerCase()] = false; });
+
+    // ── 마우스오버 팝업 ───────────────────────────────────
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const popup = document.getElementById('zone-popup');
+    let activeZone = null;
+    window.addEventListener('mousemove', e => {
+      if (typeof edState !== 'undefined' && edState.active) return; // editor mode: skip zone popup
+      mouse.x =  (e.clientX/window.innerWidth)*2-1;
+      mouse.y = -(e.clientY/window.innerHeight)*2+1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(hitPlanes);
+      if (hits.length > 0) {
+        const z = hits[0].object.userData;
+        if (activeZone !== z.name) {
+          activeZone = z.name;
+          document.getElementById('pp-name').textContent = z.name;
+          document.getElementById('pp-sub').textContent  = z.sub;
+          const st = document.getElementById('pp-status');
+          st.textContent = z.status; st.className = 'pp-status '+z.cls;
+          document.getElementById('pp-desc').textContent = z.desc;
+        }
+        popup.style.display = 'block';
+        popup.style.left = Math.min(e.clientX+18, window.innerWidth-260)+'px';
+        popup.style.top  = Math.max(e.clientY-10, 10)+'px';
+      } else {
+        popup.style.display = 'none'; activeZone = null;
+      }
+    });
+
+    // ── 충돌 데이터 ──────────────────────────────────────
+    const PR = 0.7; // 플레이어 반지름
+
+    // 직사각형 벽 (AABB)
+    const WALL_BOXES = [
+      { x1:-38, z1:-6.5, x2:-31.5, z2:-2.5 },
+      { x1:-38, z1:  2.5, x2:-31.5, z2: 6.5 },
+    ];
+
+    // 원형 충돌체
+    const CIRCLE_COLS = [
+      // 광산 입구 구조물
+      { x:-36,  z: 0,    r:1.8 },
+      // 마을 타워
+      { x: -2,  z:-10,  r:2.0 },
+      { x:-10,  z: -8,  r:1.6 },
+      { x:-16,  z:-12,  r:1.4 },
+      { x: -8,  z:-15,  r:1.3 },
+      { x:-20,  z: -8,  r:1.3 },
+      { x:-13,  z:-18,  r:1.2 },
+      { x:  8,  z: -8,  r:1.5 },
+      { x: 14,  z:-12,  r:1.4 },
+      { x:  6,  z:-15,  r:1.3 },
+      { x: 18,  z: -7,  r:1.3 },
+      // 대장간 기둥
+      { x: 28,  z:-5.5, r:0.9 },
+      { x: 28,  z: 5.5, r:0.9 },
+      { x: 34,  z:-5.5, r:0.9 },
+      { x: 34,  z: 5.5, r:0.9 },
+      { x: 40,  z:-5.5, r:0.9 },
+      { x: 40,  z: 5.5, r:0.9 },
+      { x: 46,  z:-5.5, r:0.9 },
+      { x: 46,  z: 5.5, r:0.9 },
+      { x: 52,  z:-5.5, r:0.9 },
+      { x: 52,  z: 5.5, r:0.9 },
+      // 대장간 작업대
+      { x: 36,  z: 0,   r:1.4 },
+      { x: 40,  z: 0,   r:1.2 },
+    ];
+
+    function hitCollision(nx, nz) {
+      if (nx > 58 || nz < -20 || nz > 20) return true;
+      if (nx < -32) return true;
+      for (const b of WALL_BOXES) {
+        if (nx+PR > b.x1 && nx-PR < b.x2 && nz+PR > b.z1 && nz-PR < b.z2) return true;
+      }
+      for (const c of CIRCLE_COLS) {
+        const dx=nx-c.x, dz=nz-c.z, minD=c.r+PR;
+        if (dx*dx+dz*dz < minD*minD) return true;
+      }
+      return false;
+    }
+
+    // ════════════════════════════════════════════════════
+    //  M A P   E D I T O R
+    // ════════════════════════════════════════════════════
+
+    const EDITOR_MODELS = {
+      Building: [
+        { name:'Tower',         file:'tower.glb',                  path:RF, s:2.0 },
+        { name:'Tower Paint',   file:'tower-paint.glb',            path:RF, s:2.0 },
+        { name:'Tower Top',     file:'tower-top.glb',              path:RF, s:2.0 },
+        { name:'Tower Base',    file:'tower-base.glb',             path:RF, s:2.0 },
+        { name:'Wall Gate',     file:'wall-fortified-gate.glb',    path:RF, s:2.8 },
+        { name:'Wall',          file:'wall-fortified.glb',         path:RF, s:2.6 },
+        { name:'Battlement',    file:'battlement.glb',             path:RF, s:2.6 },
+        { name:'Column',        file:'column.glb',                 path:RF, s:2.5 },
+        { name:'Column Wood',   file:'column-wood.glb',            path:RF, s:2.4 },
+        { name:'Column Paint',  file:'column-paint.glb',           path:RF, s:2.5 },
+        { name:'Overhang',      file:'overhang.glb',               path:RF, s:2.8 },
+        { name:'Overhang Round',file:'overhang-round.glb',         path:RF, s:2.8 },
+        { name:'Stairs Wood',   file:'stairs-wood.glb',            path:RF, s:3.0 },
+        { name:'Stairs Stone',  file:'stairs-stone.glb',           path:RF, s:3.0 },
+        { name:'Floor',         file:'floor.glb',                  path:RF, s:3.0 },
+        { name:'Wood Floor',    file:'wood-floor.glb',             path:RF, s:3.0 },
+        { name:'Roof Edge',     file:'roof-edge.glb',              path:RF, s:3.0 },
+      ],
+      Nature: [
+        { name:'Tree Large',    file:'tree-large.glb',             path:RF, s:2.5 },
+        { name:'Tree Shrub',    file:'tree-shrub.glb',             path:RF, s:2.0 },
+        { name:'Tree Tall',     file:'tree-tall.glb',              path:SV, s:2.5 },
+        { name:'Tree Autumn',   file:'tree-autumn.glb',            path:SV, s:2.4 },
+        { name:'Grass Large',   file:'grass-large.glb',            path:SV, s:3.0 },
+        { name:'Grass',         file:'grass.glb',                  path:SV, s:2.5 },
+        { name:'Rock A',        file:'rock-a.glb',                 path:SV, s:3.0 },
+        { name:'Rock B',        file:'rock-b.glb',                 path:SV, s:3.0 },
+        { name:'Rock C',        file:'rock-c.glb',                 path:SV, s:2.8 },
+        { name:'Stone Large',   file:'resource-stone-large.glb',   path:SV, s:3.0 },
+        { name:'Stone',         file:'resource-stone.glb',         path:SV, s:2.6 },
+      ],
+      Props: [
+        { name:'Barrel',        file:'barrels.glb',                path:RF, s:2.0 },
+        { name:'Barrel (det)',  file:'detail-barrel.glb',          path:RF, s:2.2 },
+        { name:'Crate',         file:'detail-crate.glb',           path:RF, s:2.0 },
+        { name:'Crate Ropes',   file:'detail-crate-ropes.glb',     path:RF, s:2.0 },
+        { name:'Pulley Crate',  file:'pulley-crate.glb',           path:RF, s:2.2 },
+        { name:'Pulley',        file:'pulley.glb',                  path:RF, s:2.4 },
+        { name:'Chest',         file:'chest.glb',                  path:SV, s:1.8 },
+        { name:'Box Large',     file:'box-large.glb',              path:SV, s:2.4 },
+        { name:'Signpost',      file:'signpost.glb',               path:SV, s:3.5 },
+        { name:'Tent',          file:'tent-canvas.glb',            path:SV, s:3.5 },
+        { name:'Campfire Pit',  file:'campfire-pit.glb',           path:SV, s:2.2 },
+        { name:'Campfire Stand',file:'campfire-stand.glb',         path:SV, s:3.0 },
+        { name:'Workbench',     file:'workbench.glb',              path:SV, s:3.0 },
+        { name:'Workbench Anvil',file:'workbench-anvil.glb',       path:SV, s:3.8 },
+        { name:'Workbench Grind',file:'workbench-grind.glb',       path:SV, s:3.2 },
+        { name:'Fence Wood',    file:'fence-wood.glb',             path:RF, s:2.2 },
+        { name:'Fence',         file:'fence.glb',                  path:RF, s:2.2 },
+        { name:'Fence Top',     file:'fence-top.glb',              path:RF, s:2.2 },
+        { name:'Ladder',        file:'ladder.glb',                 path:RF, s:2.6 },
+        { name:'Bricks',        file:'bricks.glb',                 path:RF, s:5.0 },
+        { name:'Bedroll',       file:'bedroll.glb',                path:SV, s:2.0 },
+        { name:'Bucket',        file:'bucket.glb',                 path:SV, s:2.0 },
+        { name:'Barrel Open',   file:'barrel-open.glb',            path:SV, s:2.0 },
+      ],
+      Factory: [
+        { name:'Cog A',         file:'cog-a.glb',                  path:FA, s:3.5 },
+        { name:'Cog B',         file:'cog-b.glb',                  path:FA, s:3.0 },
+        { name:'Pipe Large',    file:'pipe-large.glb',             path:FA, s:3.2 },
+        { name:'Pipe Straight', file:'pipe-straight.glb',          path:FA, s:3.0 },
+        { name:'Structure Tall',file:'structure-tall.glb',         path:FA, s:3.0 },
+      ],
+    };
+
+    const edState = {
+      active: false,
+      curCat: 'Building',
+      selectedDef: null,
+      ghost: null,
+      placedObjects: [],
+      rotY: 0,
+      scale: 2.0,
+    };
+
+    const edPanel  = document.getElementById('editor-panel');
+    const edList   = document.getElementById('ed-list');
+    const edCoords = document.getElementById('ed-coords');
+    const edScaleIn  = document.getElementById('ed-scale');
+    const edScaleVal = document.getElementById('ed-scale-val');
+    const edRotIn    = document.getElementById('ed-rot');
+    const edRotVal   = document.getElementById('ed-rot-val');
+    const edCount    = document.getElementById('ed-count');
+
+    function edToggle() {
+      edState.active = !edState.active;
+      edPanel.classList.toggle('open', edState.active);
+      document.getElementById('ed-toggle').textContent = edState.active ? 'CLOSE [E]' : 'EDITOR [E]';
+      if (!edState.active) { edClearGhost(); popup.style.display='none'; }
+    }
+
+    function edRenderList() {
+      edList.innerHTML = '';
+      (EDITOR_MODELS[edState.curCat] || []).forEach(def => {
+        const el = document.createElement('div');
+        el.className = 'ed-item' + (edState.selectedDef === def ? ' active' : '');
+        el.textContent = def.name;
+        el.addEventListener('click', () => edSelectModel(def));
+        edList.appendChild(el);
+      });
+    }
+
+    function edSelectModel(def) {
+      edState.selectedDef = def;
+      edClearGhost();
+      edRenderList();
+      edScaleIn.value = def.s; edState.scale = def.s;
+      edScaleVal.textContent = def.s.toFixed(1);
+      // load ghost (semi-transparent preview)
+      loader.load(def.path + def.file, gltf => {
+        const g = gltf.scene;
+        g.traverse(c => {
+          if (c.isMesh) {
+            c.castShadow = false; c.receiveShadow = false;
+            c.material = c.material.clone();
+            c.material.transparent = true;
+            c.material.opacity = 0.45;
+            c.material.depthWrite = false;
+          }
+        });
+        g.scale.setScalar(edState.scale);
+        g.rotation.y = edState.rotY;
+        g.visible = false;
+        scene.add(g);
+        edState.ghost = g;
+      }, undefined, () => {});
+    }
+
+    function edClearGhost() {
+      if (edState.ghost) { scene.remove(edState.ghost); edState.ghost = null; }
+      edCoords.textContent = '';
+    }
+
+    const edRay   = new THREE.Raycaster();
+    const edMouse = new THREE.Vector2();
+
+    function edHitTerrain(clientX, clientY) {
+      edMouse.x =  (clientX / window.innerWidth)  * 2 - 1;
+      edMouse.y = -(clientY / window.innerHeight) * 2 + 1;
+      edRay.setFromCamera(edMouse, camera);
+      const hits = edRay.intersectObject(terrain);
+      return hits.length > 0 ? hits[0].point : null;
+    }
+
+    renderer.domElement.addEventListener('mousemove', e => {
+      if (!edState.active || !edState.ghost) return;
+      const hit = edHitTerrain(e.clientX, e.clientY);
+      if (hit) {
+        edState.ghost.visible = true;
+        edState.ghost.position.copy(hit);
+        edState.ghost.scale.setScalar(edState.scale);
+        edState.ghost.rotation.y = edState.rotY;
+        edCoords.textContent = `x:${hit.x.toFixed(1)}  z:${hit.z.toFixed(1)}  y:${hit.y.toFixed(2)}`;
+      } else {
+        edState.ghost.visible = false;
+        edCoords.textContent = '';
+      }
+    });
+
+    // 드래그(회전)와 클릭(배치) 구분 — mousedown → mouseup 거리 5px 미만이면 배치
+    let _edMD = null;
+    renderer.domElement.addEventListener('mousedown', e => {
+      if (!edState.active) return;
+      _edMD = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('mouseup', e => {
+      if (!edState.active || !edState.selectedDef || !_edMD) return;
+      const dx = e.clientX - _edMD.x, dy = e.clientY - _edMD.y;
+      _edMD = null;
+      if (Math.sqrt(dx*dx + dy*dy) > 6) return;
+      const hit = edHitTerrain(e.clientX, e.clientY);
+      if (!hit) return;
+      const def = edState.selectedDef;
+      const px = hit.x, py = hit.y, pz = hit.z;
+      const s = edState.scale, ry = edState.rotY;
+      loader.load(def.path + def.file, gltf => {
+        const m = gltf.scene;
+        m.traverse(c => { if (c.isMesh) { c.castShadow=true; c.receiveShadow=true; } });
+        m.position.set(px, py, pz);
+        m.scale.setScalar(s);
+        m.rotation.y = ry;
+        scene.add(m);
+        edState.placedObjects.push({ obj:m, file:def.file, path:def.path, x:px, y:py, z:pz, s, ry });
+        edCount.textContent = edState.placedObjects.length;
+      }, undefined, () => {});
+    });
+
+    // scale / rot sliders
+    edScaleIn.addEventListener('input', () => {
+      edState.scale = parseFloat(edScaleIn.value);
+      edScaleVal.textContent = edState.scale.toFixed(1);
+      if (edState.ghost) edState.ghost.scale.setScalar(edState.scale);
+    });
+    edRotIn.addEventListener('input', () => {
+      edState.rotY = parseFloat(edRotIn.value) * Math.PI / 180;
+      edRotVal.textContent = edRotIn.value + '°';
+      if (edState.ghost) edState.ghost.rotation.y = edState.rotY;
+    });
+
+    // keyboard shortcuts (added alongside existing keydown)
+    window.addEventListener('keydown', e => {
+      if (e.target.matches('input,textarea')) return;
+      if (e.key.toLowerCase() === 'e') { edToggle(); return; }
+      if (!edState.active) return;
+      if (e.key === 'r' || e.key === 'R') {
+        edState.rotY += Math.PI/4;
+        const deg = Math.round(edState.rotY * 180 / Math.PI) % 360;
+        edRotIn.value = deg; edRotVal.textContent = deg + '°';
+        if (edState.ghost) edState.ghost.rotation.y = edState.rotY;
+      }
+      if (e.key === '[') {
+        edState.scale = Math.max(0.5, +(edState.scale - 0.2).toFixed(1));
+        edScaleIn.value = edState.scale; edScaleVal.textContent = edState.scale.toFixed(1);
+        if (edState.ghost) edState.ghost.scale.setScalar(edState.scale);
+      }
+      if (e.key === ']') {
+        edState.scale = Math.min(7, +(edState.scale + 0.2).toFixed(1));
+        edScaleIn.value = edState.scale; edScaleVal.textContent = edState.scale.toFixed(1);
+        if (edState.ghost) edState.ghost.scale.setScalar(edState.scale);
+      }
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        const last = edState.placedObjects.pop();
+        if (last) { scene.remove(last.obj); edCount.textContent = edState.placedObjects.length; }
+      }
+    });
+
+    // tab buttons
+    document.querySelectorAll('#ed-tabs button').forEach(b => {
+      b.addEventListener('click', () => {
+        edState.curCat = b.dataset.cat;
+        document.querySelectorAll('#ed-tabs button').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        edRenderList();
+      });
+    });
+
+    document.getElementById('ed-toggle').addEventListener('click', edToggle);
+
+    document.getElementById('ed-undo').addEventListener('click', () => {
+      const last = edState.placedObjects.pop();
+      if (last) { scene.remove(last.obj); edCount.textContent = edState.placedObjects.length; }
+    });
+
+    document.getElementById('ed-clear').addEventListener('click', () => {
+      if (!confirm('배치된 모든 오브젝트를 삭제할까요?')) return;
+      edState.placedObjects.forEach(p => scene.remove(p.obj));
+      edState.placedObjects = [];
+      edCount.textContent = 0;
+    });
+
+    document.getElementById('ed-export').addEventListener('click', () => {
+      const pathName = p => p===RF?'RF':p===SV?'SV':p===FA?'FA':p===MC?'MC':p;
+      const data = edState.placedObjects.map(p => ({
+        file: p.file, path: pathName(p.path),
+        x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2),
+        s: +p.s.toFixed(2), ry: +p.ry.toFixed(3),
+      }));
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type:'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'mas-placed-objects.json';
+      a.click();
+    });
+
+    edRenderList();
+
+    // ── 애니메이션 ───────────────────────────────────────
+    const clock = new THREE.Clock();
+    const SPEED = 0.22;
+    // 카메라 오프셋 (isometric 고정 방향)
+    const CAM_OFFSET = new THREE.Vector3(75, 75, 75);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      // 플레이어 이동
+      if (player) {
+        const forward = new THREE.Vector3(-1, 0, -1).normalize();
+        const right   = new THREE.Vector3( 1, 0, -1).normalize();
+        const move    = new THREE.Vector3();
+
+        if (keys['w'] || keys['arrowup'])    move.addScaledVector(forward,  SPEED);
+        if (keys['s'] || keys['arrowdown'])  move.addScaledVector(forward, -SPEED);
+        if (keys['a'] || keys['arrowleft'])  move.addScaledVector(right,   -SPEED);
+        if (keys['d'] || keys['arrowright']) move.addScaledVector(right,    SPEED);
+
+        if (move.lengthSq() > 0) {
+          const cx = player.position.x, cz = player.position.z;
+          const nx = cx + move.x, nz = cz + move.z;
+          // 슬라이딩 충돌: X·Z 각각 독립 체크 (벽면 따라 미끄러짐)
+          const okX = !hitCollision(nx, cz);
+          const okZ = !hitCollision(cx, nz);
+          if (okX) player.position.x = nx;
+          if (okZ) player.position.z = nz;
+          if (okX || okZ) player.rotation.y = Math.atan2(move.x, move.z);
+        }
+
+        // 카메라가 플레이어 따라가기
+        const target = player.position.clone();
+        controls.target.lerp(target, 0.12);
+        camera.position.lerp(target.clone().add(CAM_OFFSET), 0.12);
+      }
+      [...mineF,...forgeF].forEach(p => {
+        p.position.y += p.userData.spd;
+        p.position.x += Math.sin(t*2+p.userData.ph)*.007;
+        p.material.opacity = Math.max(0,1-(p.position.y-p.userData.by)*1.1);
+        if(p.position.y > p.userData.by+1.4) p.position.y=p.userData.by;
+      });
+      forgeL.intensity = 12+Math.sin(t*5)*4+Math.sin(t*11)*2;
+      mineL.intensity  = 8+Math.sin(t*3)*2.5;
+      villL.intensity  = 4+Math.sin(t*1.5)*.8;
+      zones.forEach(({pos},i) => {
+        const p=pos.clone().project(camera);
+        lblEls[i].style.left=((p.x*.5+.5)*window.innerWidth)+'px';
+        lblEls[i].style.top =((-p.y*.5+.5)*window.innerHeight)+'px';
+      });
+      controls.update();
+      renderer.render(scene,camera);
+    }
+    animate();
+
+    window.addEventListener('resize', () => {
+      const a=window.innerWidth/window.innerHeight;
+      camera.left=-V*a; camera.right=V*a; camera.top=V; camera.bottom=-V;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth,window.innerHeight);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# MAS Build-Up Notes
+
+## Current State
+
+- `index.html` is the active local entry point.
+- `prototype.html` is the preserved source prototype from the original project.
+- `assets/` contains the copied Kenney GLB packs.
+- No package install is required for the first run; the page still imports Three.js from CDN.
+
+## Run
+
+```powershell
+npm run dev
+```
+
+Then open:
+
+```text
+http://127.0.0.1:5173/
+```
+
+## Controls
+
+- `WASD` / arrow keys: move the character
+- drag: orbit camera
+- scroll: zoom
+- `E`: open or close the map editor
+- editor click: place selected object
+- editor click on placed object: select it
+- `R`: rotate selected object by 45 degrees
+- `[` / `]`: scale selected object
+- arrow keys while object is selected: nudge object
+- `G`: toggle snap grid
+- `P`: toggle play/edit behavior
+- `SET VILLAGE` / `SET MINE` / `SET FORGE`: set the moving ore bundle path point from the selected object or current terrain cursor
+- `Ctrl+S`: save the current map to browser local storage
+- `Ctrl+D`: duplicate selected object
+- `Delete` / `Backspace`: undo last placed object
+
+## Editor Upgrades
+
+- Model loads are cached and cloned, so repeated placement no longer reloads the same GLB each time.
+- Placed objects can be selected, scaled, rotated, nudged, duplicated, deleted, saved, loaded, imported, and exported.
+- Exported maps now include metadata and compact path aliases (`RF`, `SV`, `FA`, `MC`).
+- Exported maps include workflow points for the moving ore bundle.
+- The editor has snap-grid feedback and a visible selection outline.
+- Placed objects contribute simple circular collision to the player traversal pass.
+
+## Next Build-Up Targets
+
+1. Split `index.html` into `src/` modules once local `three` and `vite` dependencies are installed.
+2. Add a server-side save endpoint so maps can be written to a checked-in JSON file instead of browser local storage.
+3. Replace circular editor colliders with mesh-aware or author-defined collider data.
+4. Add event simulation: brief arrives in village, ore moves to forge, forge work lights animate.
+5. Rewrite the old Godot/Steam planning docs around the current web-platform direction.
