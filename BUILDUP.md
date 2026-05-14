@@ -68,6 +68,8 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - The editor has snap-grid feedback and a visible selection outline.
 - Placed objects contribute simple circular collision to the player traversal pass.
 - The workflow HUD now has a stateful brief simulation instead of a passive looping animation.
+- The editor now starts from a flat blank-map canvas rather than a pre-authored village road layout.
+- The asset picker loads `assets/asset-manifest.generated.json`, supports category tabs, search, curated/all filtering, and stores `assetId` in exported map data.
 
 ## Next Build-Up Targets
 
