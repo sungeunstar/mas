@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "dev:open": "node scripts/serve.mjs --open",
+    "assets:manifest": "node scripts/generate-asset-manifest.mjs",
     "push": "node scripts/autopush.mjs"
   }
 }

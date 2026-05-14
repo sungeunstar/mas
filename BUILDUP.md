@@ -28,6 +28,16 @@ npm run push
 This commits local changes with a timestamp message and pushes `main` to `origin`.
 Git authentication runs in non-interactive mode, so it will fail instead of opening a login window if credentials are missing.
 
+## Asset Manifest
+
+```powershell
+npm run assets:manifest
+```
+
+This scans GLB/glTF files under `assets/` and writes `assets/asset-manifest.generated.json`.
+The editor should move toward this manifest instead of hard-coded model lists.
+Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-pass editor candidates.
+
 ## Controls
 
 - `WASD` / arrow keys: move the character
