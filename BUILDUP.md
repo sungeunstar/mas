@@ -36,7 +36,8 @@ npm run assets:manifest
 
 This scans GLB/glTF files under `assets/` and writes `assets/asset-manifest.generated.json`.
 The editor should move toward this manifest instead of hard-coded model lists.
-Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-pass editor candidates.
+Current generation scans 5,349 GLB/glTF assets and enables 507 curated first-pass editor candidates.
+Curated assets are selected by MAS-fit keywords such as buildings, roads, nature, forge/mine props, workbenches, signs, and basic characters, with per-kit caps to keep the editor usable.
 
 ## Controls
 

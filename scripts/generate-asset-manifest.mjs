@@ -23,6 +23,40 @@ const curatedKits = new Set([
   'Retro Medieval Kit',
 ]);
 
+const curatedTerms = [
+  'anvil', 'barrel', 'bench', 'bridge', 'bucket', 'building', 'campfire', 'cart',
+  'chest', 'crate', 'door', 'fence', 'fire', 'floor', 'forge', 'gate', 'grass',
+  'house', 'ladder', 'lamp', 'lantern', 'log', 'mine', 'ore', 'path', 'pipe',
+  'plank', 'road', 'rock', 'roof', 'rope', 'sign', 'stairs', 'stone', 'table',
+  'tent', 'torch', 'tower', 'tree', 'wall', 'well', 'window', 'workbench'
+];
+
+const curatedCharacterTerms = [
+  'character-male', 'character-female', 'worker', 'villager'
+];
+
+const hiddenTerms = [
+  'ammo', 'arcade', 'asteroid', 'ball', 'blaster', 'bullet', 'car', 'crosshair',
+  'fish', 'flag', 'food', 'golf', 'grenade', 'holiday', 'laser', 'missile',
+  'rocket', 'scope', 'ship', 'skate', 'space', 'target', 'vehicle', 'weapon'
+];
+
+const curatedCaps = new Map([
+  ['Road Pack', 48],
+  ['City Kit - Roads', 36],
+  ['Nature Kit', 72],
+  ['Nature Kit (Classic)', 36],
+  ['Fantasy Town Kit', 72],
+  ['Modular Buildings', 56],
+  ['Retro Medieval Kit', 48],
+  ['Building Kit', 48],
+  ['Survival Kit', 40],
+  ['City Kit - Industrial', 24],
+  ['Modular Dungeon Kit', 28],
+  ['Mini Characters 1', 12],
+  ['Blocky Characters', 12],
+]);
+
 function walk(dir, files = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -61,6 +95,14 @@ function classify(kit, file) {
   return ['prop', 'misc'];
 }
 
+function isCuratedAsset(kit, file, category) {
+  if (!curatedKits.has(kit)) return false;
+  const text = `${kit} ${file}`.toLowerCase();
+  if (hiddenTerms.some(term => text.includes(term))) return false;
+  if (category === 'character') return curatedCharacterTerms.some(term => text.includes(term));
+  return curatedTerms.some(term => text.includes(term));
+}
+
 function labelFromFile(file) {
   return path
     .basename(file, path.extname(file))
@@ -75,7 +117,7 @@ function toAsset(file) {
   const name = path.basename(file);
   const [category, subcategory] = classify(kit, name);
   const size = statSync(file).size;
-  const enabled = curatedKits.has(kit);
+  const enabled = isCuratedAsset(kit, name, category);
   const id = slug(`${category}.${subcategory}.${kit}.${path.basename(name, path.extname(name))}`);
 
   return {
@@ -101,6 +143,19 @@ function toAsset(file) {
 }
 
 const assets = walk(assetsRoot).map(toAsset).sort((a, b) => a.id.localeCompare(b.id));
+const enabledByKit = new Map();
+for (const asset of assets) {
+  if (!asset.enabled) continue;
+  const cap = curatedCaps.get(asset.kit);
+  if (!cap) continue;
+  const count = enabledByKit.get(asset.kit) || 0;
+  if (count >= cap) {
+    asset.enabled = false;
+    asset.editor.placeable = false;
+  } else {
+    enabledByKit.set(asset.kit, count + 1);
+  }
+}
 const enabledCount = assets.filter(asset => asset.enabled).length;
 
 const manifest = {
