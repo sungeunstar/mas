@@ -55,6 +55,9 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - `NEW BRIEF`: restart the village-to-mine-to-forge workflow simulation
 - `PAUSE` / `RESUME`: pause or continue the workflow clock
 - `1X` / `2X` / `4X`: change workflow simulation speed
+- `COLLIDER`: add a circular collision marker at the selected object, terrain cursor, or player
+- `COL -` / `COL +`: shrink or grow the selected/latest collision marker
+- `BLOCK` / `PASS`: toggle whether the selected/latest collision marker blocks player movement
 - `Ctrl+S`: save the current map to browser local storage
 - `Ctrl+D`: duplicate selected object
 - `Delete` / `Backspace`: undo last placed object
@@ -71,6 +74,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - The editor now starts from a flat blank-map canvas rather than a pre-authored village road layout.
 - The asset picker loads `assets/asset-manifest.generated.json`, supports category tabs, search, curated/all filtering, and stores `assetId` in exported map data.
 - Walkable map bounds can be edited with `BOUNDS A` / `BOUNDS B` and are saved/exported with the map JSON.
+- Circular collision markers can be authored in the editor and are saved/exported with the map JSON.
 
 ## Next Build-Up Targets
 

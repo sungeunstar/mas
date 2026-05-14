@@ -220,6 +220,10 @@
       <button class="ed-btn" id="ed-set-forge">SET FORGE</button>
       <button class="ed-btn" id="ed-set-bound-a">BOUNDS A</button>
       <button class="ed-btn" id="ed-set-bound-b">BOUNDS B</button>
+      <button class="ed-btn" id="ed-collider">COLLIDER</button>
+      <button class="ed-btn" id="ed-col-minus">COL -</button>
+      <button class="ed-btn" id="ed-col-plus">COL +</button>
+      <button class="ed-btn" id="ed-col-toggle">BLOCK</button>
       <button class="ed-btn" id="ed-snap">SNAP ON</button>
       <button class="ed-btn" id="ed-save">SAVE</button>
       <button class="ed-btn" id="ed-load">LOAD</button>
@@ -647,6 +651,13 @@
           if (dx*dx+dz*dz < minD*minD) return true;
         }
       }
+      if (editor?.colliders) {
+        for (const c of editor.colliders) {
+          if (c.blocking === false) continue;
+          const dx=nx-c.x, dz=nz-c.z, minD=(c.r ?? 1)+PR;
+          if (dx*dx+dz*dz < minD*minD) return true;
+        }
+      }
       return false;
     }
 
@@ -735,6 +746,8 @@
       search: '',
       curatedOnly: true,
       walkBounds: { minX:-62, maxX:64, minZ:-34, maxZ:36 },
+      colliders: [],
+      selectedCollider: null,
       rotY: 0,
       scale: 2.0,
       snap: true,
@@ -759,6 +772,7 @@
     const edSearchIn = document.getElementById('ed-search');
     const edCuratedBtn = document.getElementById('ed-curated');
     const edBlankBtn = document.getElementById('ed-blank');
+    const edColToggleBtn = document.getElementById('ed-col-toggle');
 
     const modelCache = new Map();
     const selectionBox = new THREE.BoxHelper(new THREE.Object3D(), 0xffd87a);
@@ -787,6 +801,78 @@
       boundsLine.geometry.dispose();
       boundsLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
       boundsLine.visible = edState.active;
+    }
+
+    function makeColliderMesh(r=3, blocking=true) {
+      const pts = [];
+      for (let i = 0; i < 48; i++) {
+        const a = (i / 48) * Math.PI * 2;
+        pts.push(new THREE.Vector3(Math.cos(a) * r, 0, Math.sin(a) * r));
+      }
+      const mesh = new THREE.LineLoop(
+        new THREE.BufferGeometry().setFromPoints(pts),
+        new THREE.LineBasicMaterial({ color:blocking ? 0xff6655 : 0x66ccff, transparent:true, opacity:.85 })
+      );
+      mesh.position.y = .22;
+      return mesh;
+    }
+
+    function refreshColliderMesh(record) {
+      const old = record.obj;
+      const next = makeColliderMesh(record.r, record.blocking);
+      next.position.set(record.x, .22, record.z);
+      scene.remove(old);
+      record.obj = next;
+      scene.add(next);
+    }
+
+    function edSelectCollider(record) {
+      edState.selectedCollider = record;
+      edSelectPlaced(null);
+      edColToggleBtn.textContent = record?.blocking === false ? 'PASS' : 'BLOCK';
+      edUpdateStatus(record ? `collider r:${record.r.toFixed(1)}` : 'collider');
+    }
+
+    function edAddCollider() {
+      const p = edGetMarkerPoint();
+      const pos = edSnapPoint(p);
+      const record = {
+        id: edState.nextId++,
+        x:+pos.x.toFixed(2),
+        z:+pos.z.toFixed(2),
+        r:3,
+        blocking:true,
+        obj:makeColliderMesh(3, true),
+      };
+      record.obj.position.set(record.x, .22, record.z);
+      scene.add(record.obj);
+      edState.colliders.push(record);
+      edSelectCollider(record);
+      edMarkDirty('collider added');
+    }
+
+    function edAdjustCollider(delta) {
+      const c = edState.selectedCollider || edState.colliders.at(-1);
+      if (!c) return;
+      c.r = Math.max(.5, +(c.r + delta).toFixed(1));
+      refreshColliderMesh(c);
+      edSelectCollider(c);
+      edMarkDirty('collider resized');
+    }
+
+    function edToggleColliderBlocking() {
+      const c = edState.selectedCollider || edState.colliders.at(-1);
+      if (!c) return;
+      c.blocking = !c.blocking;
+      refreshColliderMesh(c);
+      edSelectCollider(c);
+      edMarkDirty(c.blocking ? 'collider blocks' : 'collider passes');
+    }
+
+    function edClearColliders() {
+      edState.colliders.forEach(c => scene.remove(c.obj));
+      edState.colliders = [];
+      edState.selectedCollider = null;
     }
 
     const pathName = p => p;
@@ -987,6 +1073,7 @@
 
     function edSelectPlaced(record) {
       edState.selectedPlaced = record;
+      if (record) edState.selectedCollider = null;
       selectionBox.visible = !!record;
       if (record) {
         selectionBox.setFromObject(record.obj);
@@ -1108,6 +1195,13 @@
           forge: { x:+workflowPoints.forge.x.toFixed(2), y:+workflowPoints.forge.y.toFixed(2), z:+workflowPoints.forge.z.toFixed(2) },
         },
         bounds: { ...edState.walkBounds },
+        colliders: edState.colliders.map(c => ({
+          id:c.id,
+          x:+c.x.toFixed(2),
+          z:+c.z.toFixed(2),
+          r:+c.r.toFixed(2),
+          blocking:c.blocking !== false,
+        })),
         objects: edState.placedObjects.map(p => ({
           id:p.id,
           assetId:p.assetId,
@@ -1127,6 +1221,7 @@
     function edClearPlaced(markDirty=true) {
       edState.placedObjects.forEach(p => scene.remove(p.obj));
       edState.placedObjects = [];
+      edClearColliders();
       edSelectPlaced(null);
       if (markDirty) edMarkDirty('cleared');
       else edUpdateStatus('loaded');
@@ -1155,6 +1250,21 @@
         updateBoundsLine();
       }
       edClearPlaced(false);
+      if (Array.isArray(data.colliders)) {
+        data.colliders.forEach(item => {
+          const record = {
+            id: item.id ?? edState.nextId++,
+            x: item.x ?? 0,
+            z: item.z ?? 0,
+            r: item.r ?? 3,
+            blocking: item.blocking !== false,
+            obj: makeColliderMesh(item.r ?? 3, item.blocking !== false),
+          };
+          record.obj.position.set(record.x, .22, record.z);
+          scene.add(record.obj);
+          edState.colliders.push(record);
+        });
+      }
       objects.forEach(item => {
         const def = findEditorDef(item.path, item.file, item.assetId);
         const point = new THREE.Vector3(item.x ?? 0, item.y ?? 0, item.z ?? 0);
@@ -1293,6 +1403,12 @@
       }
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (edState.selectedPlaced) edRemovePlaced(edState.selectedPlaced);
+        else if (edState.selectedCollider) {
+          scene.remove(edState.selectedCollider.obj);
+          edState.colliders = edState.colliders.filter(c => c !== edState.selectedCollider);
+          edState.selectedCollider = null;
+          edMarkDirty('collider deleted');
+        }
         else {
           const last = edState.placedObjects.at(-1);
           if (last) edRemovePlaced(last);
@@ -1361,6 +1477,10 @@
     document.getElementById('ed-set-forge').addEventListener('click', () => edSetWorkflowPoint('forge'));
     document.getElementById('ed-set-bound-a').addEventListener('click', () => edSetBoundsCorner('a'));
     document.getElementById('ed-set-bound-b').addEventListener('click', () => edSetBoundsCorner('b'));
+    document.getElementById('ed-collider').addEventListener('click', edAddCollider);
+    document.getElementById('ed-col-minus').addEventListener('click', () => edAdjustCollider(-.5));
+    document.getElementById('ed-col-plus').addEventListener('click', () => edAdjustCollider(.5));
+    edColToggleBtn.addEventListener('click', edToggleColliderBlocking);
 
     edSnapBtn.addEventListener('click', () => {
       edState.snap = !edState.snap;
