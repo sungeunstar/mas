@@ -33,6 +33,9 @@ http://127.0.0.1:5173/
 - `G`: toggle snap grid
 - `P`: toggle play/edit behavior
 - `SET VILLAGE` / `SET MINE` / `SET FORGE`: set the moving ore bundle path point from the selected object or current terrain cursor
+- `NEW BRIEF`: restart the village-to-mine-to-forge workflow simulation
+- `PAUSE` / `RESUME`: pause or continue the workflow clock
+- `1X` / `2X` / `4X`: change workflow simulation speed
 - `Ctrl+S`: save the current map to browser local storage
 - `Ctrl+D`: duplicate selected object
 - `Delete` / `Backspace`: undo last placed object
@@ -45,6 +48,7 @@ http://127.0.0.1:5173/
 - Exported maps include workflow points for the moving ore bundle.
 - The editor has snap-grid feedback and a visible selection outline.
 - Placed objects contribute simple circular collision to the player traversal pass.
+- The workflow HUD now has a stateful brief simulation instead of a passive looping animation.
 
 ## Next Build-Up Targets
 

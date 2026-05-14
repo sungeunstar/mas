@@ -131,3 +131,6 @@ TLS/리버스프록시: Caddy
 - **[2026-05-14]** Codex에 game studio 플러그인 존재 확인 → MAS 개발에 활용 검토 중
 - **[2026-05-14]** 개발 루트 = codex/mas 폴더로 확정 방향 (기획문서·코드·에셋 한 곳에 유지)
 - **[2026-05-14]** game studio 플러그인 역할 미확인 (Phaser/PixiJS 초기화인지, 에셋 관리인지) — 다음 세션에서 확인 필요
+- **[2026-05-14]** GitHub remote 연결 완료 → https://github.com/sungeunstar/mas (main 브랜치 푸시 완료)
+- **[2026-05-14]** Codex/Game Studio 기준: 현재 프로토타입은 3D + vanilla Three.js 트랙으로 진행
+- **[2026-05-14]** LIVE WORKFLOW HUD를 수동 제어 가능한 의뢰 시뮬레이션으로 업그레이드

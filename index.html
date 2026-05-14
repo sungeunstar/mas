@@ -18,7 +18,7 @@
       min-width:260px; color:#e8dcc0; font-family:monospace;
       background:rgba(8,6,4,.72); border:1px solid rgba(255,200,80,.22);
       box-shadow:0 10px 36px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,200,80,.12);
-      padding:12px 14px; border-radius:4px; pointer-events:none;
+      padding:12px 14px; border-radius:4px; pointer-events:auto;
     }
     #pipeline-hud .ph-title {
       color:#ffd87a; font-size:10px; letter-spacing:4px; margin-bottom:10px;
@@ -38,6 +38,20 @@
     #pipeline-hud .ph-row.active .ph-label { color:#fff1c4; }
     #pipeline-hud .ph-row.active .ph-dot {
       background:#ffd87a; box-shadow:0 0 16px rgba(255,216,122,.8);
+    }
+    #pipeline-hud .ph-controls {
+      display:flex; gap:6px; margin-top:10px; padding-top:10px;
+      border-top:1px solid rgba(255,200,80,.12);
+    }
+    #pipeline-hud .ph-btn {
+      background:rgba(255,200,80,.12); border:1px solid rgba(255,200,80,.25);
+      color:#d9c693; padding:6px 8px; border-radius:2px; cursor:pointer;
+      font-family:monospace; font-size:8px; letter-spacing:1px;
+    }
+    #pipeline-hud .ph-btn:hover { background:rgba(255,200,80,.22); color:#fff1c4; }
+    #pipeline-hud .ph-btn.active { border-color:rgba(255,216,122,.65); color:#ffd87a; }
+    #pipeline-hud .ph-meta {
+      margin-top:8px; color:#7c6f59; font-size:8px; letter-spacing:1px; min-height:10px;
     }
     #labels { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; }
     .zlabel {
@@ -143,6 +157,12 @@
     <div class="ph-row" data-stage="mine"><span class="ph-zone">MINE</span><span class="ph-label">strategy ore mining</span><span class="ph-dot"></span></div>
     <div class="ph-row" data-stage="road"><span class="ph-zone">ROAD</span><span class="ph-label">ore bundle moving</span><span class="ph-dot"></span></div>
     <div class="ph-row" data-stage="forge"><span class="ph-zone">FORGE</span><span class="ph-label">code being hammered</span><span class="ph-dot"></span></div>
+    <div class="ph-controls">
+      <button class="ph-btn active" id="wf-start">NEW BRIEF</button>
+      <button class="ph-btn" id="wf-pause">PAUSE</button>
+      <button class="ph-btn" id="wf-speed">1X</button>
+    </div>
+    <div class="ph-meta" id="wf-meta">brief waiting at village</div>
   </div>
   <div id="labels"></div>
   <div id="zone-popup">
@@ -397,6 +417,26 @@
       ];
     }
     rebuildWorkflow();
+    const WORKFLOW_DURATIONS = {
+      village: 3.5,
+      mine: 6.5,
+      road: 4.5,
+      forge: 6.5,
+    };
+    const WORKFLOW_COPY = {
+      village: 'brief received at village',
+      mine: 'strategy ore mining',
+      road: 'ore bundle moving to forge',
+      forge: 'code being hammered',
+      complete: 'work complete',
+    };
+    const workflowState = {
+      running: true,
+      elapsed: 0,
+      speed: 1,
+      stage: 'village',
+      complete: false,
+    };
     const packet = new THREE.Group();
     const oreMat = new THREE.MeshStandardMaterial({
       color:0xd08a34, emissive:0x7a3300, emissiveIntensity:.65,
@@ -414,6 +454,10 @@
     packet.traverse(c => { if (c.isMesh) c.castShadow = true; });
     scene.add(packet);
     const workflowRows = [...document.querySelectorAll('#pipeline-hud .ph-row')];
+    const wfMeta = document.getElementById('wf-meta');
+    const wfStartBtn = document.getElementById('wf-start');
+    const wfPauseBtn = document.getElementById('wf-pause');
+    const wfSpeedBtn = document.getElementById('wf-speed');
 
     function setWorkflowStage(stageId) {
       workflowRows.forEach(row => row.classList.toggle('active', row.dataset.stage === stageId));
@@ -425,6 +469,53 @@
       ZONE_DATA[2].cls = forgeActive ? 'st-active' : 'st-standby';
     }
     setWorkflowStage('village');
+
+    function getWorkflowFrame() {
+      let cursor = 0;
+      for (const wf of WORKFLOW) {
+        const duration = WORKFLOW_DURATIONS[wf.id] ?? 4;
+        const end = cursor + duration;
+        if (workflowState.elapsed <= end) {
+          return {
+            wf,
+            progress: Math.min(1, Math.max(0, (workflowState.elapsed - cursor) / duration)),
+            total: end,
+          };
+        }
+        cursor = end;
+      }
+      return { wf: WORKFLOW[WORKFLOW.length - 1], progress: 1, total: cursor };
+    }
+
+    function resetWorkflow() {
+      workflowState.elapsed = 0;
+      workflowState.running = true;
+      workflowState.complete = false;
+      workflowState.stage = 'village';
+      wfPauseBtn.textContent = 'PAUSE';
+      wfPauseBtn.classList.remove('active');
+      setWorkflowStage('village');
+    }
+
+    function updateWorkflowHud(frame) {
+      const stageId = workflowState.complete ? 'complete' : frame.wf.id;
+      wfMeta.textContent = `${WORKFLOW_COPY[stageId]} · ${workflowState.speed}x`;
+      wfStartBtn.textContent = workflowState.complete ? 'NEW BRIEF' : 'RESTART';
+      wfPauseBtn.textContent = workflowState.running ? 'PAUSE' : 'RESUME';
+      wfPauseBtn.classList.toggle('active', !workflowState.running);
+      wfSpeedBtn.textContent = `${workflowState.speed}X`;
+    }
+
+    wfStartBtn.addEventListener('click', resetWorkflow);
+    wfPauseBtn.addEventListener('click', () => {
+      workflowState.running = !workflowState.running;
+      wfPauseBtn.textContent = workflowState.running ? 'PAUSE' : 'RESUME';
+      wfPauseBtn.classList.toggle('active', !workflowState.running);
+    });
+    wfSpeedBtn.addEventListener('click', () => {
+      workflowState.speed = workflowState.speed === 1 ? 2 : workflowState.speed === 2 ? 4 : 1;
+      wfSpeedBtn.textContent = `${workflowState.speed}X`;
+    });
 
     // ── 라벨 ─────────────────────────────────────────────
     const zones = [
@@ -1130,7 +1221,8 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      const dt = clock.getDelta();
+      const t = clock.elapsedTime;
 
       // 플레이어 이동
       if (player && (!edState.active || edState.playMode)) {
@@ -1165,18 +1257,23 @@
         p.material.opacity = Math.max(0,1-(p.position.y-p.userData.by)*1.1);
         if(p.position.y > p.userData.by+1.4) p.position.y=p.userData.by;
       });
-      const workflowTime = (t % 20) / 20;
-      const wfIndex = Math.min(WORKFLOW.length - 1, Math.floor(workflowTime * WORKFLOW.length));
-      const wf = WORKFLOW[wfIndex];
+      if (workflowState.running && !workflowState.complete) {
+        workflowState.elapsed += dt * workflowState.speed;
+      }
+      const frame = getWorkflowFrame();
+      const wf = frame.wf;
+      const totalDuration = WORKFLOW.reduce((sum, item) => sum + (WORKFLOW_DURATIONS[item.id] ?? 4), 0);
+      workflowState.complete = workflowState.elapsed >= totalDuration;
+      workflowState.stage = workflowState.complete ? 'forge' : wf.id;
       setWorkflowStage(wf.id);
-      const localT = (workflowTime * WORKFLOW.length) % 1;
-      packet.position.lerpVectors(wf.from, wf.to, localT);
+      updateWorkflowHud(frame);
+      packet.position.lerpVectors(wf.from, wf.to, frame.progress);
       packet.position.y += Math.sin(t * 5) * .22;
       packet.rotation.y += .024;
       ore.rotation.x += .02;
       ore.rotation.z += .015;
-      packet.visible = wf.id !== 'village';
-      forgeL.intensity = (wf.id === 'forge' ? 24 : 10)+Math.sin(t*5)*4+Math.sin(t*11)*2;
+      packet.visible = wf.id !== 'village' && !workflowState.complete;
+      forgeL.intensity = (wf.id === 'forge' && !workflowState.complete ? 24 : 10)+Math.sin(t*5)*4+Math.sin(t*11)*2;
       mineL.intensity  = (wf.id === 'mine' || wf.id === 'road' ? 18 : 7)+Math.sin(t*3)*2.5;
       villL.intensity  = (wf.id === 'village' ? 10 : 4)+Math.sin(t*1.5)*.8;
       zones.forEach(({pos},i) => {
