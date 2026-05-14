@@ -53,6 +53,17 @@
     #pipeline-hud .ph-meta {
       margin-top:8px; color:#7c6f59; font-size:8px; letter-spacing:1px; min-height:10px;
     }
+    #observer-panel {
+      position:fixed; right:20px; top:20px; z-index:80; width:260px;
+      background:rgba(8,6,4,.68); border:1px solid rgba(255,200,80,.2);
+      box-shadow:0 10px 34px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,200,80,.1);
+      color:#d8c7a3; font-family:monospace; padding:12px 14px; border-radius:4px;
+    }
+    #observer-panel .op-title { color:#ffd87a; font-size:10px; letter-spacing:4px; margin-bottom:8px; }
+    #observer-job { font-size:9px; color:#fff1c4; letter-spacing:1px; margin-bottom:8px; }
+    #observer-log { display:flex; flex-direction:column; gap:5px; max-height:160px; overflow:hidden; }
+    #observer-log .op-event { font-size:8px; line-height:1.55; color:#9f9279; border-top:1px solid rgba(255,200,80,.08); padding-top:5px; }
+    #observer-log .op-event strong { color:#e8dcc0; font-weight:normal; }
     #labels { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; }
     .zlabel {
       position:absolute; transform:translate(-50%,-50%);
@@ -170,10 +181,16 @@
       <button class="ph-btn active" id="wf-start">NEW BRIEF</button>
       <button class="ph-btn" id="wf-pause">PAUSE</button>
       <button class="ph-btn" id="wf-speed">1X</button>
+      <button class="ph-btn" id="wf-demo">DEMO</button>
     </div>
     <div class="ph-meta" id="wf-meta">brief waiting at village</div>
   </div>
   <div id="labels"></div>
+  <div id="observer-panel">
+    <div class="op-title">OBSERVER</div>
+    <div id="observer-job">waiting for city event</div>
+    <div id="observer-log"></div>
+  </div>
   <div id="zone-popup">
     <div class="pp-name" id="pp-name"></div>
     <div class="pp-sub"  id="pp-sub"></div>
@@ -488,6 +505,9 @@
     const wfStartBtn = document.getElementById('wf-start');
     const wfPauseBtn = document.getElementById('wf-pause');
     const wfSpeedBtn = document.getElementById('wf-speed');
+    const wfDemoBtn = document.getElementById('wf-demo');
+    const observerJob = document.getElementById('observer-job');
+    const observerLog = document.getElementById('observer-log');
 
     function setWorkflowStage(stageId) {
       workflowRows.forEach(row => row.classList.toggle('active', row.dataset.stage === stageId));
@@ -546,6 +566,48 @@
       workflowState.speed = workflowState.speed === 1 ? 2 : workflowState.speed === 2 ? 4 : 1;
       wfSpeedBtn.textContent = `${workflowState.speed}X`;
     });
+
+    function logObserverEvent(event) {
+      observerJob.textContent = `${event.cityId || 'city'} · ${event.jobId || 'job'}`;
+      const el = document.createElement('div');
+      el.className = 'op-event';
+      el.innerHTML = `<strong>${event.type}</strong> ${event.location || ''}<br>${event.message || event.task || ''}`;
+      observerLog.prepend(el);
+      [...observerLog.children].slice(6).forEach(child => child.remove());
+    }
+
+    function applyMasEvent(event) {
+      logObserverEvent(event);
+      if (event.type === 'BRIEF_RECEIVED') {
+        workflowState.elapsed = 0;
+        workflowState.complete = false;
+        workflowState.running = false;
+        setWorkflowStage('village');
+      }
+      if (event.type === 'WORK_START' && event.location === 'mine') setWorkflowStage('mine');
+      if (event.type === 'HANDOFF') setWorkflowStage('road');
+      if (event.type === 'WORK_START' && event.location === 'forge') setWorkflowStage('forge');
+      if (event.type === 'WORK_DONE') {
+        workflowState.complete = true;
+        packet.visible = false;
+        setWorkflowStage('forge');
+      }
+      wfMeta.textContent = event.message || WORKFLOW_COPY[event.location] || 'event received';
+    }
+
+    async function runDemoEvents() {
+      try {
+        const res = await fetch('/api/events/demo', { cache:'no-store' });
+        if (!res.ok) throw new Error(String(res.status));
+        const events = await res.json();
+        observerLog.innerHTML = '';
+        events.forEach((event, i) => setTimeout(() => applyMasEvent(event), i * 900));
+      } catch {
+        wfMeta.textContent = 'demo events unavailable';
+      }
+    }
+
+    wfDemoBtn.addEventListener('click', runDemoEvents);
 
     // ── 라벨 ─────────────────────────────────────────────
     const zones = [

@@ -66,6 +66,20 @@ const server = createServer((req, res) => {
     return;
   }
 
+  if (req.method === "GET" && requestUrl.pathname === "/api/events/demo") {
+    const now = new Date();
+    const stamp = offset => new Date(now.getTime() + offset * 1000).toISOString();
+    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+    res.end(JSON.stringify([
+      { type:"BRIEF_RECEIVED", jobId:"demo_job_001", cityId:"city_1", location:"village", agent:"광산장", task:"MAS 맵 제작", message:"의뢰서가 마을에 도착했다", timestamp:stamp(0) },
+      { type:"WORK_START", jobId:"demo_job_001", cityId:"city_1", location:"mine", agent:"세레스", task:"에셋 분류", message:"광산에서 쓸 에셋을 캐는 중", timestamp:stamp(2) },
+      { type:"HANDOFF", jobId:"demo_job_001", cityId:"city_1", location:"road", agent:"운반원", task:"에셋 꾸러미 이동", message:"원석 꾸러미가 대장간으로 이동 중", timestamp:stamp(4) },
+      { type:"WORK_START", jobId:"demo_job_001", cityId:"city_1", location:"forge", agent:"대장간장", task:"에디터 구현", message:"대장간에서 에디터 기능을 두드리는 중", timestamp:stamp(6) },
+      { type:"WORK_DONE", jobId:"demo_job_001", cityId:"city_1", location:"forge", agent:"대장간장", task:"에디터 구현", message:"완성품이 기록소에 도착했다", timestamp:stamp(8) }
+    ], null, 2));
+    return;
+  }
+
   const target = resolveRequestPath(req.url ?? "/");
   if (!target || !existsSync(target) || statSync(target).isDirectory()) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

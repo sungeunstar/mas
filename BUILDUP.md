@@ -55,6 +55,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - `NEW BRIEF`: restart the village-to-mine-to-forge workflow simulation
 - `PAUSE` / `RESUME`: pause or continue the workflow clock
 - `1X` / `2X` / `4X`: change workflow simulation speed
+- `DEMO`: replay sample city-server events into the observer HUD and workflow state
 - `COLLIDER`: add a circular collision marker at the selected object, terrain cursor, or player
 - `COL -` / `COL +`: shrink or grow the selected/latest collision marker
 - `BLOCK` / `PASS`: toggle whether the selected/latest collision marker blocks player movement
@@ -77,6 +78,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - Walkable map bounds can be edited with `BOUNDS A` / `BOUNDS B` and are saved/exported with the map JSON.
 - Circular collision markers can be authored in the editor and are saved/exported with the map JSON.
 - Maps can now be saved to and loaded from `maps/default.json` while the dev server is running.
+- The observer HUD can replay `/api/events/demo` to show how city events drive workflow state.
 
 ## Next Build-Up Targets
 
