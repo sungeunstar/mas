@@ -41,6 +41,8 @@ try {
   if (!remote) throw new Error('origin remote is not configured.');
 
   const branch = run('git', ['branch', '--show-current'], { capture: true }) || 'main';
+  run('git', ['ls-remote', '--exit-code', 'origin', 'HEAD'], { capture: true });
+
   const porcelain = run('git', ['status', '--porcelain'], { capture: true });
 
   if (porcelain) {
