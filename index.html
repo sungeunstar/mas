@@ -127,6 +127,18 @@
     #ed-search::placeholder { color:#6a5e48; }
     #ed-filter-row { display:flex; gap:6px; padding:7px 8px 4px; flex-shrink:0; }
     #ed-filter-row .ed-btn { flex:1; justify-content:center; }
+    #ed-preview {
+      margin:6px 8px 0; height:120px; border:1px solid rgba(255,200,80,.16);
+      background:rgba(255,200,80,.04); border-radius:2px; overflow:hidden; flex-shrink:0;
+      position:relative;
+    }
+    #ed-preview canvas { width:100%; height:100%; display:block; }
+    #ed-preview-label {
+      position:absolute; left:8px; bottom:6px; right:8px;
+      color:#8e8068; font-size:8px; letter-spacing:1px; white-space:nowrap;
+      overflow:hidden; text-overflow:ellipsis; pointer-events:none;
+      text-shadow:0 1px 3px rgba(0,0,0,.8);
+    }
     #ed-list { flex:1; overflow-y:auto; padding:6px; }
     #ed-list::-webkit-scrollbar { width:4px; }
     #ed-list::-webkit-scrollbar-track { background:transparent; }
@@ -221,6 +233,7 @@
       <button class="ed-btn active" id="ed-curated">CURATED</button>
       <button class="ed-btn" id="ed-blank">BLANK MAP</button>
     </div>
+    <div id="ed-preview"><div id="ed-preview-label">select asset</div></div>
     <div id="ed-list"></div>
     <div id="ed-controls">
       <div class="ed-label">SCALE <span id="ed-scale-val">2.0</span></div>
@@ -837,8 +850,23 @@
     const edCuratedBtn = document.getElementById('ed-curated');
     const edBlankBtn = document.getElementById('ed-blank');
     const edColToggleBtn = document.getElementById('ed-col-toggle');
+    const edPreview = document.getElementById('ed-preview');
+    const edPreviewLabel = document.getElementById('ed-preview-label');
 
     const modelCache = new Map();
+    const previewScene = new THREE.Scene();
+    previewScene.background = new THREE.Color(0x080604);
+    const previewCamera = new THREE.PerspectiveCamera(35, 1, .1, 100);
+    previewCamera.position.set(4, 3, 5);
+    previewScene.add(new THREE.HemisphereLight(0xffe8c0, 0x405060, 3));
+    const previewLight = new THREE.DirectionalLight(0xffffff, 3);
+    previewLight.position.set(4, 6, 3);
+    previewScene.add(previewLight);
+    const previewRenderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+    previewRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    edPreview.prepend(previewRenderer.domElement);
+    let previewObject = null;
+    let previewSpin = 0;
     const selectionBox = new THREE.BoxHelper(new THREE.Object3D(), 0xffd87a);
     selectionBox.visible = false;
     scene.add(selectionBox);
@@ -1041,6 +1069,36 @@
       });
     }
 
+    function fitPreviewObject(object) {
+      const box = new THREE.Box3().setFromObject(object);
+      const size = box.getSize(new THREE.Vector3());
+      const center = box.getCenter(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z) || 1;
+      object.position.sub(center);
+      object.scale.setScalar(2.4 / maxDim);
+      previewCamera.position.set(4, 3, 5);
+      previewCamera.lookAt(0, 0, 0);
+    }
+
+    function renderAssetPreview(def) {
+      edPreviewLabel.textContent = def ? `${def.name} · ${def.kit || def.category}` : 'select asset';
+      if (previewObject) {
+        previewScene.remove(previewObject);
+        previewObject = null;
+      }
+      if (!def) return;
+      loadEditorModel(def, model => {
+        previewObject = model;
+        previewObject.traverse(c => {
+          if (!c.isMesh) return;
+          c.castShadow = false;
+          c.receiveShadow = false;
+        });
+        fitPreviewObject(previewObject);
+        previewScene.add(previewObject);
+      }, false);
+    }
+
     function edUpdateStatus(message='') {
       const selected = edState.selectedPlaced ? ` · selected #${edState.selectedPlaced.id}` : '';
       const dirty = edState.dirty ? ' · unsaved' : '';
@@ -1111,6 +1169,7 @@
       edSelectPlaced(null);
       edClearGhost();
       edRenderList();
+      renderAssetPreview(def);
       edScaleIn.value = def.s; edState.scale = def.s;
       edScaleVal.textContent = def.s.toFixed(1);
       loadEditorModel(def, g => {
@@ -1641,6 +1700,17 @@
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
       const t = clock.elapsedTime;
+      const previewRect = edPreview.getBoundingClientRect();
+      if (previewRect.width > 0 && previewRect.height > 0) {
+        previewRenderer.setSize(previewRect.width, previewRect.height, false);
+        previewCamera.aspect = previewRect.width / previewRect.height;
+        previewCamera.updateProjectionMatrix();
+        if (previewObject) {
+          previewSpin += dt;
+          previewObject.rotation.y = previewSpin * .8;
+        }
+        previewRenderer.render(previewScene, previewCamera);
+      }
 
       // 플레이어 이동
       if (player && (!edState.active || edState.playMode)) {

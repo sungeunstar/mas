@@ -75,6 +75,7 @@ Current generation scans 5,349 GLB/glTF assets and enables 1,574 curated first-p
 - The workflow HUD now has a stateful brief simulation instead of a passive looping animation.
 - The editor now starts from a flat blank-map canvas rather than a pre-authored village road layout.
 - The asset picker loads `assets/asset-manifest.generated.json`, supports category tabs, search, curated/all filtering, and stores `assetId` in exported map data.
+- Selecting an asset now shows a small rotating 3D preview in the editor panel.
 - Walkable map bounds can be edited with `BOUNDS A` / `BOUNDS B` and are saved/exported with the map JSON.
 - Circular collision markers can be authored in the editor and are saved/exported with the map JSON.
 - Maps can now be saved to and loaded from `maps/default.json` while the dev server is running.
