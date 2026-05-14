@@ -96,6 +96,7 @@ function classify(kit, file) {
 }
 
 function isCuratedAsset(kit, file, category) {
+  if (path.extname(file).toLowerCase() !== '.glb') return false;
   if (!curatedKits.has(kit)) return false;
   const text = `${kit} ${file}`.toLowerCase();
   if (hiddenTerms.some(term => text.includes(term))) return false;

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-05-14T07:08:35.029Z",
+  "generatedAt": "2026-05-14T07:31:51.233Z",
   "sourceRoot": "assets",
   "policy": {
     "runtimeFormat": [
@@ -13,8 +13,8 @@
   },
   "summary": {
     "total": 5349,
-    "enabled": 507,
-    "disabled": 4842
+    "enabled": 471,
+    "disabled": 4878
   },
   "assets": [
     {
@@ -35264,14 +35264,14 @@
         "large"
       ],
       "size": 2811,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -35291,14 +35291,14 @@
         "small"
       ],
       "size": 3703,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -35318,14 +35318,14 @@
         "blocks"
       ],
       "size": 2921,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -35345,14 +35345,14 @@
         "rocks"
       ],
       "size": 3018,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36394,14 +36394,14 @@
         "fence"
       ],
       "size": 2693,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36421,14 +36421,14 @@
         "corner"
       ],
       "size": 2729,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36448,14 +36448,14 @@
         "cornerround"
       ],
       "size": 2785,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36475,14 +36475,14 @@
         "cornerroundstrong"
       ],
       "size": 2759,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36502,14 +36502,14 @@
         "diagonal"
       ],
       "size": 2717,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36529,14 +36529,14 @@
         "diagonalstrong"
       ],
       "size": 2771,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36556,14 +36556,14 @@
         "double"
       ],
       "size": 3379,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36583,14 +36583,14 @@
         "gate"
       ],
       "size": 4978,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36610,14 +36610,14 @@
         "simple"
       ],
       "size": 2767,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36637,14 +36637,14 @@
         "simplehigh"
       ],
       "size": 2796,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36664,14 +36664,14 @@
         "simplelow"
       ],
       "size": 2792,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36691,14 +36691,14 @@
         "strong"
       ],
       "size": 2734,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36960,14 +36960,14 @@
         "grass"
       ],
       "size": 2882,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -36987,14 +36987,14 @@
         "dense"
       ],
       "size": 2909,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -37257,14 +37257,14 @@
         "dirtriverrocks"
       ],
       "size": 5123,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -37500,14 +37500,14 @@
         "large"
       ],
       "size": 3684,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -37527,14 +37527,14 @@
         "small"
       ],
       "size": 3576,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -37554,14 +37554,14 @@
         "stack"
       ],
       "size": 3577,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -37581,14 +37581,14 @@
         "stacklarge"
       ],
       "size": 3603,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38066,14 +38066,14 @@
         "large1"
       ],
       "size": 3727,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38093,14 +38093,14 @@
         "large2"
       ],
       "size": 4378,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38120,14 +38120,14 @@
         "large3"
       ],
       "size": 3741,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38147,14 +38147,14 @@
         "large4"
       ],
       "size": 4389,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38174,14 +38174,14 @@
         "large5"
       ],
       "size": 3754,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38201,14 +38201,14 @@
         "large6"
       ],
       "size": 4377,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38228,14 +38228,14 @@
         "small1"
       ],
       "size": 3649,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38255,14 +38255,14 @@
         "small2"
       ],
       "size": 3655,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38282,14 +38282,14 @@
         "small3"
       ],
       "size": 3650,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38309,14 +38309,14 @@
         "small4"
       ],
       "size": 3698,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38336,14 +38336,14 @@
         "small5"
       ],
       "size": 3690,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38363,14 +38363,14 @@
         "small6"
       ],
       "size": 3710,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },
@@ -38390,14 +38390,14 @@
         "small7"
       ],
       "size": 3670,
-      "enabled": true,
+      "enabled": false,
       "defaultScale": 2,
       "collider": {
         "type": "circle",
         "radius": 2
       },
       "editor": {
-        "placeable": true,
+        "placeable": false,
         "snap": false
       }
     },

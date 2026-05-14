@@ -1054,6 +1054,33 @@
       return clone;
     }
 
+    const fallbackColors = {
+      terrain: 0x9f8f67,
+      building: 0xb08a62,
+      nature: 0x5f8f4f,
+      prop: 0xa98658,
+      character: 0x6d8fb8,
+      fx: 0xffb14a,
+      marker: 0xffd87a,
+    };
+
+    function tintFlatWhiteMaterials(object, def) {
+      object.traverse(c => {
+        if (!c.isMesh || !c.material) return;
+        const mats = Array.isArray(c.material) ? c.material : [c.material];
+        mats.forEach((mat, index) => {
+          if (!mat.color || mat.map) return;
+          const isWhite = mat.color.r > .92 && mat.color.g > .92 && mat.color.b > .92;
+          if (!isWhite) return;
+          const tinted = mat.clone();
+          tinted.color.setHex(fallbackColors[def.category] || 0xb08a62);
+          tinted.roughness = Math.max(tinted.roughness ?? .7, .65);
+          if (Array.isArray(c.material)) c.material[index] = tinted;
+          else c.material = tinted;
+        });
+      });
+    }
+
     function loadEditorModel(def, cb, ghost=false) {
       const key = editorAssetUrl(def);
       const cached = modelCache.get(key);
@@ -1062,6 +1089,7 @@
         return;
       }
       loader.load(key, gltf => {
+        tintFlatWhiteMaterials(gltf.scene, def);
         modelCache.set(key, gltf.scene);
         cb(cloneSceneForEditor(gltf.scene, ghost));
       }, undefined, () => {
