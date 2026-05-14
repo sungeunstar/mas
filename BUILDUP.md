@@ -39,6 +39,15 @@ The editor should move toward this manifest instead of hard-coded model lists.
 Current generation scans 5,349 GLB/glTF assets and enables 507 curated first-pass editor candidates.
 Curated assets are selected by MAS-fit keywords such as buildings, roads, nature, forge/mine props, workbenches, signs, and basic characters, with per-kit caps to keep the editor usable.
 
+## Deploy
+
+```powershell
+npm run deploy:prepare
+npx vercel deploy dist --prod --yes --public
+```
+
+The deploy prep step creates a lightweight `dist/` containing `index.html`, the generated manifest, and curated enabled assets only.
+
 ## Controls
 
 - `WASD` / arrow keys: move the character

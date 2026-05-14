@@ -7,6 +7,7 @@
     "dev": "node scripts/serve.mjs",
     "dev:open": "node scripts/serve.mjs --open",
     "assets:manifest": "node scripts/generate-asset-manifest.mjs",
+    "deploy:prepare": "node scripts/prepare-deploy.mjs",
     "push": "node scripts/autopush.mjs"
   }
 }
