@@ -218,6 +218,8 @@
       <button class="ed-btn" id="ed-set-village">SET VILLAGE</button>
       <button class="ed-btn" id="ed-set-mine">SET MINE</button>
       <button class="ed-btn" id="ed-set-forge">SET FORGE</button>
+      <button class="ed-btn" id="ed-set-bound-a">BOUNDS A</button>
+      <button class="ed-btn" id="ed-set-bound-b">BOUNDS B</button>
       <button class="ed-btn" id="ed-snap">SNAP ON</button>
       <button class="ed-btn" id="ed-save">SAVE</button>
       <button class="ed-btn" id="ed-load">LOAD</button>
@@ -617,7 +619,9 @@
     if (EDITOR_BLANK_WORLD) CIRCLE_COLS.length = 0;
 
     function canWalk(nx, nz) {
-      if (nx < -62 || nx > 64 || nz < -34 || nz > 36) return false;
+      const editorBounds = window.__masEditorState?.walkBounds;
+      const b = editorBounds || { minX:-62, maxX:64, minZ:-34, maxZ:36 };
+      if (nx < b.minX || nx > b.maxX || nz < b.minZ || nz > b.maxZ) return false;
       if (EDITOR_BLANK_WORLD) return true;
       if (isVillagePlaza(nx, nz)) return true;
       if (isMineShelf(nx, nz) && dist2(nx,nz,-48,22) < 18) return true;
@@ -730,6 +734,7 @@
       manifestReady: false,
       search: '',
       curatedOnly: true,
+      walkBounds: { minX:-62, maxX:64, minZ:-34, maxZ:36 },
       rotY: 0,
       scale: 2.0,
       snap: true,
@@ -765,6 +770,24 @@
     gridHelper.material.opacity = .16;
     gridHelper.visible = false;
     scene.add(gridHelper);
+    const boundsMat = new THREE.LineBasicMaterial({ color:0xffd87a, transparent:true, opacity:.75 });
+    const boundsLine = new THREE.LineLoop(new THREE.BufferGeometry(), boundsMat);
+    boundsLine.position.y = .18;
+    boundsLine.visible = false;
+    scene.add(boundsLine);
+
+    function updateBoundsLine() {
+      const b = edState.walkBounds;
+      const pts = [
+        new THREE.Vector3(b.minX, 0, b.minZ),
+        new THREE.Vector3(b.maxX, 0, b.minZ),
+        new THREE.Vector3(b.maxX, 0, b.maxZ),
+        new THREE.Vector3(b.minX, 0, b.maxZ),
+      ];
+      boundsLine.geometry.dispose();
+      boundsLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+      boundsLine.visible = edState.active;
+    }
 
     const pathName = p => p;
     const pathFromName = p => p;
@@ -900,7 +923,9 @@
       edPanel.classList.toggle('open', edState.active);
       document.getElementById('ed-toggle').textContent = edState.active ? 'CLOSE [E]' : 'EDITOR [E]';
       gridHelper.visible = edState.active && edState.snap && !edState.playMode;
-      if (!edState.active) { edClearGhost(); edSelectPlaced(null); popup.style.display='none'; }
+      boundsLine.visible = edState.active;
+      if (edState.active) updateBoundsLine();
+      if (!edState.active) { edClearGhost(); edSelectPlaced(null); popup.style.display='none'; boundsLine.visible=false; }
       edUpdateStatus(edState.active ? 'editor open' : 'editor closed');
     }
 
@@ -1047,6 +1072,24 @@
       edMarkDirty(`set ${id}`);
     }
 
+    function edSetBoundsCorner(corner) {
+      const point = edGetMarkerPoint();
+      const b = edState.walkBounds;
+      if (corner === 'a') {
+        b.minX = Math.min(point.x, b.maxX - 2);
+        b.minZ = Math.min(point.z, b.maxZ - 2);
+      } else {
+        b.maxX = Math.max(point.x, b.minX + 2);
+        b.maxZ = Math.max(point.z, b.minZ + 2);
+      }
+      b.minX = +b.minX.toFixed(2);
+      b.maxX = +b.maxX.toFixed(2);
+      b.minZ = +b.minZ.toFixed(2);
+      b.maxZ = +b.maxZ.toFixed(2);
+      updateBoundsLine();
+      edMarkDirty(`bounds ${corner.toUpperCase()}`);
+    }
+
     function edRemovePlaced(record) {
       if (!record) return;
       scene.remove(record.obj);
@@ -1064,6 +1107,7 @@
           mine: { x:+workflowPoints.mine.x.toFixed(2), y:+workflowPoints.mine.y.toFixed(2), z:+workflowPoints.mine.z.toFixed(2) },
           forge: { x:+workflowPoints.forge.x.toFixed(2), y:+workflowPoints.forge.y.toFixed(2), z:+workflowPoints.forge.z.toFixed(2) },
         },
+        bounds: { ...edState.walkBounds },
         objects: edState.placedObjects.map(p => ({
           id:p.id,
           assetId:p.assetId,
@@ -1100,6 +1144,15 @@
           if (p) workflowPoints[id].set(p.x ?? workflowPoints[id].x, p.y ?? workflowPoints[id].y, p.z ?? workflowPoints[id].z);
         });
         rebuildWorkflow();
+      }
+      if (data.bounds) {
+        edState.walkBounds = {
+          minX: data.bounds.minX ?? edState.walkBounds.minX,
+          maxX: data.bounds.maxX ?? edState.walkBounds.maxX,
+          minZ: data.bounds.minZ ?? edState.walkBounds.minZ,
+          maxZ: data.bounds.maxZ ?? edState.walkBounds.maxZ,
+        };
+        updateBoundsLine();
       }
       edClearPlaced(false);
       objects.forEach(item => {
@@ -1281,6 +1334,8 @@
       workflowPoints.village.set(0, 1.6, 0);
       workflowPoints.mine.set(-22, 1.6, 12);
       workflowPoints.forge.set(24, 1.6, -10);
+      edState.walkBounds = { minX:-62, maxX:64, minZ:-34, maxZ:36 };
+      updateBoundsLine();
       rebuildWorkflow();
       resetWorkflow();
       edUpdateStatus('blank map');
@@ -1304,6 +1359,8 @@
     document.getElementById('ed-set-village').addEventListener('click', () => edSetWorkflowPoint('village'));
     document.getElementById('ed-set-mine').addEventListener('click', () => edSetWorkflowPoint('mine'));
     document.getElementById('ed-set-forge').addEventListener('click', () => edSetWorkflowPoint('forge'));
+    document.getElementById('ed-set-bound-a').addEventListener('click', () => edSetBoundsCorner('a'));
+    document.getElementById('ed-set-bound-b').addEventListener('click', () => edSetBoundsCorner('b'));
 
     edSnapBtn.addEventListener('click', () => {
       edState.snap = !edState.snap;
