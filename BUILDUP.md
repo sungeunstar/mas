@@ -19,6 +19,15 @@ Then open:
 http://127.0.0.1:5173/
 ```
 
+## Push
+
+```powershell
+npm run push
+```
+
+This commits local changes with a timestamp message and pushes `main` to `origin`.
+Git authentication runs in non-interactive mode, so it will fail instead of opening a login window if credentials are missing.
+
 ## Controls
 
 - `WASD` / arrow keys: move the character

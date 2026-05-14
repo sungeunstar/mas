@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "dev:open": "node scripts/serve.mjs --open"
+    "dev:open": "node scripts/serve.mjs --open",
+    "push": "node scripts/autopush.mjs"
   }
 }
