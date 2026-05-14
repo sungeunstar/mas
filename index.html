@@ -146,9 +146,17 @@
     .ed-item {
       padding:7px 10px; font-size:9px; letter-spacing:1px; cursor:pointer;
       border-radius:2px; margin-bottom:1px; color:#c0b090;
+      display:flex; align-items:center; justify-content:space-between; gap:4px;
     }
     .ed-item:hover { background:rgba(255,200,80,.1); color:#e8dcc0; }
     .ed-item.active { background:rgba(255,200,80,.18); color:#ffd87a; }
+    .ed-item-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .ed-star {
+      flex-shrink:0; background:none; border:none; cursor:pointer;
+      color:#4a4030; font-size:11px; padding:0 2px; line-height:1;
+    }
+    .ed-star:hover { color:#ffd87a; }
+    .ed-star.on { color:#ffd87a; }
     #ed-controls {
       padding:10px 14px; border-top:1px solid rgba(255,200,80,.1); flex-shrink:0;
     }
@@ -179,28 +187,28 @@
   <div id="loading">LOADING . . .</div>
   <div id="ui" style="display:none">
     <h1>M A S</h1>
-    <p>W A S D — move</p>
-    <p>drag — rotate</p>
-    <p>scroll — zoom</p>
+    <p>W A S D — 이동</p>
+    <p>드래그 — 카메라 회전</p>
+    <p>스크롤 — 줌</p>
   </div>
   <div id="pipeline-hud">
-    <div class="ph-title">LIVE WORKFLOW</div>
-    <div class="ph-row" data-stage="village"><span class="ph-zone">VILLAGE</span><span class="ph-label">brief received</span><span class="ph-dot"></span></div>
-    <div class="ph-row" data-stage="mine"><span class="ph-zone">MINE</span><span class="ph-label">strategy ore mining</span><span class="ph-dot"></span></div>
-    <div class="ph-row" data-stage="road"><span class="ph-zone">ROAD</span><span class="ph-label">ore bundle moving</span><span class="ph-dot"></span></div>
-    <div class="ph-row" data-stage="forge"><span class="ph-zone">FORGE</span><span class="ph-label">code being hammered</span><span class="ph-dot"></span></div>
+    <div class="ph-title">실시간 워크플로</div>
+    <div class="ph-row" data-stage="village"><span class="ph-zone">마을</span><span class="ph-label">의뢰 접수됨</span><span class="ph-dot"></span></div>
+    <div class="ph-row" data-stage="mine"><span class="ph-zone">광산</span><span class="ph-label">광석 채굴 중</span><span class="ph-dot"></span></div>
+    <div class="ph-row" data-stage="road"><span class="ph-zone">이동 중</span><span class="ph-label">꾸러미 이동 중</span><span class="ph-dot"></span></div>
+    <div class="ph-row" data-stage="forge"><span class="ph-zone">대장간</span><span class="ph-label">두드리는 중</span><span class="ph-dot"></span></div>
     <div class="ph-controls">
-      <button class="ph-btn active" id="wf-start">NEW BRIEF</button>
-      <button class="ph-btn" id="wf-pause">PAUSE</button>
+      <button class="ph-btn active" id="wf-start">새 의뢰</button>
+      <button class="ph-btn" id="wf-pause">일시정지</button>
       <button class="ph-btn" id="wf-speed">1X</button>
-      <button class="ph-btn" id="wf-demo">DEMO</button>
+      <button class="ph-btn" id="wf-demo">시연</button>
     </div>
-    <div class="ph-meta" id="wf-meta">brief waiting at village</div>
+    <div class="ph-meta" id="wf-meta">마을에서 의뢰 대기 중</div>
   </div>
   <div id="labels"></div>
   <div id="observer-panel">
-    <div class="op-title">OBSERVER</div>
-    <div id="observer-job">waiting for city event</div>
+    <div class="op-title">관람자</div>
+    <div id="observer-job">도시 이벤트 대기 중</div>
     <div id="observer-log"></div>
   </div>
   <div id="zone-popup">
@@ -208,63 +216,64 @@
     <div class="pp-sub"  id="pp-sub"></div>
     <div class="pp-status" id="pp-status"></div>
     <div class="pp-desc"   id="pp-desc"></div>
-    <div class="pp-hint">hover to inspect</div>
+    <div class="pp-hint">마우스를 올려 확인</div>
   </div>
 
   <!-- MAP EDITOR PANEL -->
-  <button id="ed-toggle">EDITOR [E]</button>
+  <button id="ed-toggle">에디터 [E]</button>
   <div id="editor-panel">
     <div id="ed-header">
-      <h2>MAP EDITOR</h2>
-      <div id="ed-hint">R — rotate 45° &nbsp; [ ] — scale<br>click terrain to place · Del = undo</div>
+      <h2>맵 에디터</h2>
+      <div id="ed-hint">R — 45° 회전 &nbsp; [ ] — 크기 조절<br>지형 클릭으로 배치 · Del = 되돌리기<br>오브젝트 선택 시: W/S — 높이  A/D — 회전</div>
       <div id="ed-coords"></div>
     </div>
     <div id="ed-tabs">
-      <button class="active" data-cat="building">BLDG</button>
-      <button data-cat="terrain">TRN</button>
-      <button data-cat="nature">NAT</button>
-      <button data-cat="prop">PROP</button>
-      <button data-cat="character">CHR</button>
-      <button data-cat="fx">FX</button>
-      <button data-cat="marker">MARK</button>
+      <button class="active" data-cat="building">건물</button>
+      <button data-cat="terrain">지형</button>
+      <button data-cat="nature">자연</button>
+      <button data-cat="prop">소품</button>
+      <button data-cat="character">캐릭터</button>
+      <button data-cat="fx">이펙트</button>
+      <button data-cat="marker">마커</button>
     </div>
-    <input id="ed-search" type="search" placeholder="search label / kit / tag">
+    <input id="ed-search" type="search" placeholder="이름 · 키트 · 태그 검색">
     <div id="ed-filter-row">
-      <button class="ed-btn active" id="ed-curated">CURATED</button>
-      <button class="ed-btn" id="ed-blank">BLANK MAP</button>
+      <button class="ed-btn active" id="ed-curated">★ 즐겨찾기</button>
+      <button class="ed-btn" id="ed-all-assets">전체</button>
+      <button class="ed-btn" id="ed-blank">빈 맵</button>
     </div>
-    <div id="ed-preview"><div id="ed-preview-label">select asset</div></div>
+    <div id="ed-preview"><div id="ed-preview-label">에셋 선택</div></div>
     <div id="ed-list"></div>
     <div id="ed-controls">
-      <div class="ed-label">SCALE <span id="ed-scale-val">2.0</span></div>
+      <div class="ed-label">크기 <span id="ed-scale-val">2.0</span></div>
       <input type="range" class="ed-range" id="ed-scale" min="0.5" max="7" step="0.1" value="2.0">
-      <div class="ed-label">ROTATE Y <span id="ed-rot-val">0°</span></div>
+      <div class="ed-label">Y축 회전 <span id="ed-rot-val">0°</span></div>
       <input type="range" class="ed-range" id="ed-rot" min="0" max="315" step="45" value="0">
     </div>
     <div id="ed-actions">
-      <button class="ed-btn" id="ed-undo">UNDO</button>
-      <button class="ed-btn" id="ed-duplicate">DUP</button>
-      <button class="ed-btn red" id="ed-delete">DELETE</button>
-      <button class="ed-btn" id="ed-set-village">SET VILLAGE</button>
-      <button class="ed-btn" id="ed-set-mine">SET MINE</button>
-      <button class="ed-btn" id="ed-set-forge">SET FORGE</button>
-      <button class="ed-btn" id="ed-set-bound-a">BOUNDS A</button>
-      <button class="ed-btn" id="ed-set-bound-b">BOUNDS B</button>
-      <button class="ed-btn" id="ed-collider">COLLIDER</button>
-      <button class="ed-btn" id="ed-col-minus">COL -</button>
-      <button class="ed-btn" id="ed-col-plus">COL +</button>
-      <button class="ed-btn" id="ed-col-toggle">BLOCK</button>
-      <button class="ed-btn" id="ed-snap">SNAP ON</button>
-      <button class="ed-btn" id="ed-save">SAVE</button>
-      <button class="ed-btn" id="ed-save-file">SAVE FILE</button>
-      <button class="ed-btn" id="ed-load">LOAD</button>
-      <button class="ed-btn" id="ed-load-file">LOAD FILE</button>
-      <button class="ed-btn" id="ed-import">IMPORT</button>
-      <button class="ed-btn red" id="ed-clear">CLEAR ALL</button>
-      <button class="ed-btn" id="ed-export">EXPORT JSON</button>
-      <button class="ed-btn active" id="ed-play">EDIT MODE</button>
+      <button class="ed-btn" id="ed-undo">되돌리기</button>
+      <button class="ed-btn" id="ed-duplicate">복제</button>
+      <button class="ed-btn red" id="ed-delete">삭제</button>
+      <button class="ed-btn" id="ed-set-village">마을 지점</button>
+      <button class="ed-btn" id="ed-set-mine">광산 지점</button>
+      <button class="ed-btn" id="ed-set-forge">대장간 지점</button>
+      <button class="ed-btn" id="ed-set-bound-a">경계 A</button>
+      <button class="ed-btn" id="ed-set-bound-b">경계 B</button>
+      <button class="ed-btn" id="ed-collider">충돌 추가</button>
+      <button class="ed-btn" id="ed-col-minus">충돌 -</button>
+      <button class="ed-btn" id="ed-col-plus">충돌 +</button>
+      <button class="ed-btn" id="ed-col-toggle">차단</button>
+      <button class="ed-btn" id="ed-snap">스냅 켜짐</button>
+      <button class="ed-btn" id="ed-save">저장</button>
+      <button class="ed-btn" id="ed-save-file">파일 저장</button>
+      <button class="ed-btn" id="ed-load">불러오기</button>
+      <button class="ed-btn" id="ed-load-file">파일 열기</button>
+      <button class="ed-btn" id="ed-import">가져오기</button>
+      <button class="ed-btn red" id="ed-clear">전체 삭제</button>
+      <button class="ed-btn" id="ed-export">JSON 내보내기</button>
+      <button class="ed-btn active" id="ed-play">편집 모드</button>
     </div>
-    <div id="ed-status">placed: <span id="ed-count">0</span></div>
+    <div id="ed-status">배치: <span id="ed-count">0</span></div>
     <input id="ed-file" type="file" accept="application/json,.json" hidden>
   </div>
 
@@ -555,7 +564,7 @@
       workflowState.running = true;
       workflowState.complete = false;
       workflowState.stage = 'village';
-      wfPauseBtn.textContent = 'PAUSE';
+      wfPauseBtn.textContent = '일시정지';
       wfPauseBtn.classList.remove('active');
       setWorkflowStage('village');
     }
@@ -563,8 +572,8 @@
     function updateWorkflowHud(frame) {
       const stageId = workflowState.complete ? 'complete' : frame.wf.id;
       wfMeta.textContent = `${WORKFLOW_COPY[stageId]} · ${workflowState.speed}x`;
-      wfStartBtn.textContent = workflowState.complete ? 'NEW BRIEF' : 'RESTART';
-      wfPauseBtn.textContent = workflowState.running ? 'PAUSE' : 'RESUME';
+      wfStartBtn.textContent = workflowState.complete ? '새 의뢰' : '다시 시작';
+      wfPauseBtn.textContent = workflowState.running ? '일시정지' : '재개';
       wfPauseBtn.classList.toggle('active', !workflowState.running);
       wfSpeedBtn.textContent = `${workflowState.speed}X`;
     }
@@ -572,7 +581,7 @@
     wfStartBtn.addEventListener('click', resetWorkflow);
     wfPauseBtn.addEventListener('click', () => {
       workflowState.running = !workflowState.running;
-      wfPauseBtn.textContent = workflowState.running ? 'PAUSE' : 'RESUME';
+      wfPauseBtn.textContent = workflowState.running ? '일시정지' : '재개';
       wfPauseBtn.classList.toggle('active', !workflowState.running);
     });
     wfSpeedBtn.addEventListener('click', () => {
@@ -821,7 +830,8 @@
       assetDefs: [],
       manifestReady: false,
       search: '',
-      curatedOnly: true,
+      showFavorites: true,
+      favorites: new Set(JSON.parse(localStorage.getItem('mas-ed-favorites') || '[]')),
       walkBounds: { minX:-62, maxX:64, minZ:-34, maxZ:36 },
       colliders: [],
       selectedCollider: null,
@@ -921,7 +931,7 @@
     function edSelectCollider(record) {
       edState.selectedCollider = record;
       edSelectPlaced(null);
-      edColToggleBtn.textContent = record?.blocking === false ? 'PASS' : 'BLOCK';
+      edColToggleBtn.textContent = record?.blocking === false ? '통과' : '차단';
       edUpdateStatus(record ? `collider r:${record.r.toFixed(1)}` : 'collider');
     }
 
@@ -970,7 +980,10 @@
     const pathName = p => p;
     const pathFromName = p => p;
     const allEditorDefs = () => edState.assetDefs;
-    const editorAssetUrl = def => def.url || def.path || ((def.basePath || '') + (def.file || ''));
+    const editorAssetUrl = def => {
+      const raw = def.url || def.path || ((def.basePath || '') + (def.file || ''));
+      return raw.split('/').map(s => encodeURIComponent(s)).join('/');
+    };
     const findEditorDef = (path, file, assetId=null) => {
       if (assetId) {
         const byId = allEditorDefs().find(def => def.assetId === assetId);
@@ -1034,7 +1047,7 @@
           enabled:true,
         }));
         edRenderList();
-        edUpdateStatus('manifest fallback');
+        edUpdateStatus('기본 에셋 사용 중');
       }
     }
 
@@ -1093,7 +1106,7 @@
         modelCache.set(key, gltf.scene);
         cb(cloneSceneForEditor(gltf.scene, ghost));
       }, undefined, () => {
-        edStatus.textContent = `missing asset: ${def.name || def.file}`;
+        edStatus.textContent = `에셋 없음: ${def.name || def.file}`;
       });
     }
 
@@ -1109,7 +1122,7 @@
     }
 
     function renderAssetPreview(def) {
-      edPreviewLabel.textContent = def ? `${def.name} · ${def.kit || def.category}` : 'select asset';
+      edPreviewLabel.textContent = def ? `${def.name} · ${def.kit || def.category}` : '에셋 선택';
       if (previewObject) {
         previewScene.remove(previewObject);
         previewObject = null;
@@ -1128,14 +1141,14 @@
     }
 
     function edUpdateStatus(message='') {
-      const selected = edState.selectedPlaced ? ` · selected #${edState.selectedPlaced.id}` : '';
-      const dirty = edState.dirty ? ' · unsaved' : '';
+      const selected = edState.selectedPlaced ? ` · 선택 #${edState.selectedPlaced.id}` : '';
+      const dirty = edState.dirty ? ' · 미저장' : '';
       edCount.textContent = edState.placedObjects.length;
-      edStatus.textContent = `${message || 'placed'}: ${edState.placedObjects.length}${selected}${dirty}`;
+      edStatus.textContent = `${message || '배치'}: ${edState.placedObjects.length}${selected}${dirty}`;
       edSnapBtn.classList.toggle('active', edState.snap);
-      edSnapBtn.textContent = edState.snap ? 'SNAP ON' : 'SNAP OFF';
+      edSnapBtn.textContent = edState.snap ? '스냅 켜짐' : '스냅 꺼짐';
       edPlayBtn.classList.toggle('active', !edState.playMode);
-      edPlayBtn.textContent = edState.playMode ? 'PLAY MODE' : 'EDIT MODE';
+      edPlayBtn.textContent = edState.playMode ? '탐색 모드' : '편집 모드';
     }
 
     function edMarkDirty(message='changed') {
@@ -1143,26 +1156,37 @@
       edUpdateStatus(message);
     }
 
+    function saveFavorites() {
+      localStorage.setItem('mas-ed-favorites', JSON.stringify([...edState.favorites]));
+    }
+
+    function toggleFavorite(assetId) {
+      if (edState.favorites.has(assetId)) edState.favorites.delete(assetId);
+      else edState.favorites.add(assetId);
+      saveFavorites();
+      edRenderList();
+    }
+
     function edFilteredDefs() {
       const q = edState.search.trim().toLowerCase();
       return edState.assetDefs.filter(def => {
         if (def.category !== edState.curCat) return false;
-        if (edState.curatedOnly && !def.enabled) return false;
+        if (edState.showFavorites && !edState.favorites.has(def.assetId)) return false;
         if (!q) return true;
         const hay = [def.name, def.kit, def.subcategory, ...(def.tags || [])].join(' ').toLowerCase();
         return hay.includes(q);
-      }).slice(0, 260);
+      }).slice(0, 400);
     }
 
     function edToggle() {
       edState.active = !edState.active;
       edPanel.classList.toggle('open', edState.active);
-      document.getElementById('ed-toggle').textContent = edState.active ? 'CLOSE [E]' : 'EDITOR [E]';
+      document.getElementById('ed-toggle').textContent = edState.active ? '닫기 [E]' : '에디터 [E]';
       gridHelper.visible = edState.active && edState.snap && !edState.playMode;
       boundsLine.visible = edState.active;
       if (edState.active) updateBoundsLine();
       if (!edState.active) { edClearGhost(); edSelectPlaced(null); popup.style.display='none'; boundsLine.visible=false; }
-      edUpdateStatus(edState.active ? 'editor open' : 'editor closed');
+      edUpdateStatus(edState.active ? '에디터 열림' : '에디터 닫힘');
     }
 
     function edRenderList() {
@@ -1171,23 +1195,35 @@
       if (!edState.manifestReady && defs.length === 0) {
         const el = document.createElement('div');
         el.className = 'ed-item';
-        el.textContent = 'loading manifest...';
+        el.textContent = '에셋 목록 불러오는 중...';
         edList.appendChild(el);
         return;
       }
       if (defs.length === 0) {
         const el = document.createElement('div');
         el.className = 'ed-item';
-        el.textContent = 'no assets';
+        el.textContent = '에셋 없음';
         edList.appendChild(el);
         return;
       }
       defs.forEach(def => {
         const el = document.createElement('div');
         el.className = 'ed-item' + (edState.selectedDef === def ? ' active' : '');
-        el.textContent = `${def.name}${def.kit ? ' · ' + def.kit : ''}`;
         el.title = [def.assetId, def.subcategory, ...(def.tags || [])].filter(Boolean).join('\n');
-        el.addEventListener('click', () => edSelectModel(def));
+
+        const nameEl = document.createElement('span');
+        nameEl.className = 'ed-item-name';
+        nameEl.textContent = `${def.name}${def.kit ? ' · ' + def.kit : ''}`;
+        nameEl.addEventListener('click', () => edSelectModel(def));
+
+        const starBtn = document.createElement('button');
+        starBtn.className = 'ed-star' + (edState.favorites.has(def.assetId) ? ' on' : '');
+        starBtn.textContent = edState.favorites.has(def.assetId) ? '★' : '☆';
+        starBtn.title = '즐겨찾기';
+        starBtn.addEventListener('click', e => { e.stopPropagation(); toggleFavorite(def.assetId); });
+
+        el.appendChild(nameEl);
+        el.appendChild(starBtn);
         edList.appendChild(el);
       });
     }
@@ -1477,7 +1513,8 @@
       const hit = edHitTerrain(e.clientX, e.clientY);
       if (!hit) return;
       const def = edState.selectedDef;
-      edCreatePlacedObject(def, hit);
+      // 연속 배치: select=false로 ghost 유지, 계속 클릭으로 이어서 배치
+      edCreatePlacedObject(def, hit, edState.scale, edState.rotY, false);
     });
 
     // scale / rot sliders
@@ -1540,6 +1577,19 @@
         const p = edState.selectedPlaced;
         if (p) edCreatePlacedObject(findEditorDef(p.path, p.file, p.assetId), p.obj.position.clone().add(new THREE.Vector3(2,0,2)), p.s, p.ry);
       }
+      // 오브젝트 선택 시 W/S/A/D: 높이 조절 + 회전 (플레이어 이동 차단)
+      if (edState.selectedPlaced && !edState.playMode && ['w','s','a','d'].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+        const p = edState.selectedPlaced;
+        const k = e.key.toLowerCase();
+        const step = e.shiftKey ? 1.0 : 0.25;
+        if (k === 'w') { p.obj.position.y += step; p.y = p.obj.position.y; }
+        if (k === 's') { p.obj.position.y = Math.max(0, p.obj.position.y - step); p.y = p.obj.position.y; }
+        if (k === 'a') { p.ry -= Math.PI / 8; p.obj.rotation.y = p.ry; p.rz = p.ry; }
+        if (k === 'd') { p.ry += Math.PI / 8; p.obj.rotation.y = p.ry; p.rz = p.ry; }
+        selectionBox.setFromObject(p.obj);
+        edMarkDirty(k === 'w' || k === 's' ? '높이 조정' : '회전');
+      }
       if (edState.selectedPlaced && ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) {
         e.preventDefault();
         const step = e.shiftKey ? edState.snapSize * 2 : edState.snap ? edState.snapSize : .5;
@@ -1586,12 +1636,22 @@
       edRenderList();
     });
 
+    const edAllAssetsBtn = document.getElementById('ed-all-assets');
+
     edCuratedBtn.addEventListener('click', () => {
-      edState.curatedOnly = !edState.curatedOnly;
-      edCuratedBtn.classList.toggle('active', edState.curatedOnly);
-      edCuratedBtn.textContent = edState.curatedOnly ? 'CURATED' : 'ALL';
+      edState.showFavorites = true;
+      edCuratedBtn.classList.add('active');
+      edAllAssetsBtn.classList.remove('active');
       edRenderList();
-      edUpdateStatus(edState.curatedOnly ? 'curated assets' : 'all assets');
+      edUpdateStatus(`즐겨찾기 ${edState.favorites.size}개`);
+    });
+
+    edAllAssetsBtn.addEventListener('click', () => {
+      edState.showFavorites = false;
+      edAllAssetsBtn.classList.add('active');
+      edCuratedBtn.classList.remove('active');
+      edRenderList();
+      edUpdateStatus(`전체 에셋`);
     });
 
     edBlankBtn.addEventListener('click', () => {
